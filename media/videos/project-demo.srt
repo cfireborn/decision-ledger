@@ -1,69 +1,64 @@
 1
-00:00:00,000 --> 00:00:07,083
-An on-call engineer needs to know why Atlas queues exports
-and when to revisit that decision.
+00:00:00,000 --> 00:00:08,375
+One Atlas export took 37 seconds against a 10-second
+limit. The team moved exports to the background.
 
 2
-00:00:07,083 --> 00:00:13,125
-In an empty workspace, the ledger finds no supporting
-passage and gives no answer.
+00:00:08,375 --> 00:00:15,375
+The design note and support ticket were already saved in
+Decision Ledger. Both are cited in the answer.
 
 3
-00:00:13,125 --> 00:00:19,292
-The design note explains the choice. I add the timeout
-issue to the same Cognee graph.
+00:00:15,375 --> 00:00:22,000
+An engineer on call asks one question and gets the reason
+and both records in the same place.
 
 4
-00:00:19,292 --> 00:00:26,042
-Two records are now indexed. The issue supplies the
-failure and the condition for revisiting it.
+00:00:22,000 --> 00:00:28,542
+I restarted the app and opened a new chat. I ask the same
+question with no chat history.
 
 5
-00:00:26,042 --> 00:00:33,042
-I restart the app with the same dataset, then open a new
-conversation that sends just the question.
+00:00:28,542 --> 00:00:36,125
+Cognee looks up the saved records when I ask. Both
+citations came back in about fifteen seconds in this run.
 
 6
-00:00:33,042 --> 00:00:39,250
-Cognee reads the saved graph at request time. Both records
-come back in one answer.
+00:00:36,125 --> 00:00:42,333
+At least ninety-five in a hundred exports that size must
+finish in under three seconds.
 
 7
-00:00:39,250 --> 00:00:44,042
-The export took thirty-seven seconds. The gateway limit
-was ten.
+00:00:42,333 --> 00:00:47,417
+The team would reconsider after seven days in a row at
+that speed.
 
 8
-00:00:44,042 --> 00:00:50,583
-Reconsider after seven straight days below three seconds
-at the ninety-fifth percentile.
+00:00:47,417 --> 00:00:54,583
+Open a citation to read the exact wording. The demo
+accepts only its listed sample records.
 
 9
-00:00:50,583 --> 00:00:56,625
-Click the citation to read the saved passage. The app
-checks each quote against its source.
+00:00:54,583 --> 00:01:00,167
+Entire recorded the work as we built. Here’s the
+checkpoint for a change we made.
 
 10
-00:00:56,625 --> 00:01:01,208
-Here is the published Entire checkpoint for the citation
-fix.
+00:01:00,167 --> 00:01:05,500
+The first answer named the wrong ticket, even though
+Cognee found the right one.
 
 11
-00:01:01,208 --> 00:01:07,833
-The first answer got the threshold right but cited the
-wrong issue. Cognee had the right reference.
+00:01:05,500 --> 00:01:10,250
+Now the app checks that the exact quote appears in the
+record it cites.
 
 12
-00:01:07,833 --> 00:01:13,542
-That led to a check that requires both the source ID and
-the exact quote to match.
+00:01:10,250 --> 00:01:16,083
+We saved that build record in Cognee too. I ask why we
+changed the citations.
 
 13
-00:01:13,542 --> 00:01:19,417
-I indexed that checkpoint in Cognee, then asked why the
-citation workflow changed.
-
-14
-00:01:19,417 --> 00:01:25,250
-The ledger recalls the reason for the fix and the exact
-Entire checkpoint ID.
+00:01:16,083 --> 00:01:22,083
+Decision Ledger finds the reason for the fix and the exact
+checkpoint that documents it.

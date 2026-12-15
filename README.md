@@ -6,17 +6,23 @@ The sample team moved Atlas report exports to a background queue. The design not
 
 ## Project Demo
 
-[Watch the narrated demo (1:25, MP4)](media/videos/project-demo.mp4) · [English captions (SRT)](media/videos/project-demo.srt)
+[Watch the narrated demo (1:22, MP4)](media/videos/project-demo.mp4) · [English captions (SRT)](media/videos/project-demo.srt)
 
-[![A fresh conversation recalls the Atlas export decision and opens operational evidence](media/videos/project-demo.gif)](media/videos/project-demo.mp4)
+[![The populated project shows the Atlas export decision and both source citations](media/videos/project-demo.gif)](media/videos/project-demo.mp4)
 
-*The walkthrough asks the same question in an empty workspace and after an app restart with two indexed sources. It opens the published Entire checkpoint and then asks Decision Ledger to recall that decision. Real browser footage includes open captions and a voiceover generated locally with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M).*
+*The walkthrough opens on a successful answer in a populated project. It asks the same question in a fresh chat after an app restart, opens the original support ticket, and shows the published Entire checkpoint behind the citation fix. It closes by asking Decision Ledger to recall its own build decision. The browser footage includes open captions and a locally generated [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) voiceover.*
 
-In the recorded restart run, one question surfaced both source records in 14.7 seconds from clicking **Ask memory** to displaying the verified citations. The demo uses bundled sample data. The same run verified that the ingest API rejects an unlisted source ID with HTTP 422.
+At **0:00** the two records are indexed and the answer is visible. At **0:22** the app restarts and answers in a new chat. At **0:55** the walkthrough opens the published checkpoint, and at **1:10** Decision Ledger recalls it from Cognee.
 
-At **0:00** the app has an empty graph. At **0:26** it recalls the saved records after a restart. At **0:56** we open the Entire checkpoint, and at **1:13** the app recalls it from Cognee.
+### Live judging sequence
 
-For live judging, ask the prefilled question in an empty workspace. Then open a restarted workspace with `DEC-014` and `OPS-208` indexed, choose **New conversation**, and ask again. Open `OPS-208` beside the seven-day reconsideration condition. Finish by opening the [Entire checkpoint](#entire-checkpoint) and asking the app why its citation workflow changed.
+1. Before presenting, index `DEC-014` and `OPS-208` and ask the prefilled question. Open with the finished answer and its two citations already on screen.
+2. Restart the app in the same workspace, select **New conversation**, and click **Ask memory** with the same question. Open `OPS-208` beside the seven-day reconsideration condition to show the original wording.
+3. Open the [Entire checkpoint](#entire-checkpoint). Show the first version’s incorrect ticket number and the change to match each displayed quote to its source. With `BUILD-001` preloaded, choose **Ask how Decision Ledger was built** to show the app finding that same checkpoint.
+
+An engineer investigating the decision would normally have to find and cross-check two separate records. In the recorded restart run, one question brought both records together in **14.7 seconds**, measured from the click to the visible citations on the demo machine.
+
+The demo uses bundled sample data. The ingest API rejected an unlisted source ID with HTTP 422, and tests checked exact quote and source matching. A [Bandit](https://bandit.readthedocs.io/en/latest/start.html) 1.9.4 scan of the 279 lines of Python in `decision_ledger/` returned zero findings.
 
 ## Technologies Used
 
@@ -102,7 +108,7 @@ npm run capture
 npm run capture -- 03-build-memory
 ```
 
-To reproduce the judge-focused edit, run `npm run capture -- empty-memory` in an empty workspace. In a second workspace with only `DEC-014` indexed, run `npm run capture -- add-support` to record indexing `OPS-208`. Restart that workspace with the same state directory and run `npm run capture -- after-restart` to time recall and check the ingest allowlist. Set `DEMO_URL` for each workspace if it runs on a different port. Capture `03-build-memory` with `BUILD-001` indexed, then run `node scripts/capture-checkpoint.mjs` with Entire on your PATH to capture the published checkpoint excerpt.
+To reproduce the judge-focused edit, index `DEC-014` and `OPS-208`, then restart the app in the same workspace. Run `npm run capture -- after-restart` to record and time recall and check the ingest allowlist. Set `DEMO_URL` if the workspace runs on a different port. Capture `03-build-memory` with `BUILD-001` indexed, then run `node scripts/capture-checkpoint.mjs` with Entire on your PATH to capture the published checkpoint excerpt.
 
 The [narration and shot list](docs/demo/narration.json) drive the edit. Generate the MP4 and SRT with Python 3.12 and an FFmpeg build with `drawtext` and H.264 support.
 

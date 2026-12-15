@@ -118,6 +118,8 @@ def compose() -> None:
             index = len(clips) + 1
             text = beat["text"]
             caption_text = textwrap.fill(text, width=58, break_long_words=False, break_on_hyphens=False)
+            if len(caption_text.splitlines()) > 2:
+                raise ValueError(f"Caption {index} exceeds the two-line caption space.")
             caption = WORK / f"beat-{index:02}.txt"
             caption.write_text(caption_text, encoding="utf-8")
             speech = np.concatenate([part.audio.numpy() for part in pipeline(text, voice=VOICE, speed=0.98)])
@@ -148,6 +150,11 @@ def compose() -> None:
     )
     if video_frames(video) != elapsed // SAMPLES_PER_FRAME:
         raise RuntimeError("Final video frame count does not match narration duration.")
+    ffmpeg(
+        "-i", str(video), "-t", "9", "-vf",
+        "fps=7,scale=1100:-1:flags=lanczos,split[v][p];[p]palettegen=max_colors=112[pal];[v][pal]paletteuse=dither=bayer:bayer_scale=3",
+        "-loop", "0", str(OUTPUT / "project-demo.gif"),
+    )
     (OUTPUT / "project-demo.srt").write_text("\n\n".join(subtitles) + "\n", encoding="utf-8")
     print(f"Narrated demo complete: {elapsed / SAMPLE_RATE:.2f}s, {len(clips)} captions.")
 
