@@ -67,6 +67,8 @@ def validated_quotes(selections: AnswerSelections, passages: list[Passage]) -> l
         if selection is None:
             continue
         quote = _space(selection.quote)
+        if len(quote) < 12:
+            continue
         for passage in passages:
             if selection.source_id != passage.source_id or quote not in _space(passage.text):
                 continue
@@ -77,8 +79,8 @@ def validated_quotes(selections: AnswerSelections, passages: list[Passage]) -> l
                     for line in passage.text.splitlines()
                     if line.startswith("Reconsideration condition:")
                 )
-                if not any(quote.removeprefix("Reconsideration condition: ").strip() in _space(line)
-                           for line in condition_lines):
+                condition_quote = quote.removeprefix("Reconsideration condition: ").strip()
+                if not any(condition_quote == _space(line) for line in condition_lines):
                     continue
             verified.append({"section": label, "source_id": selection.source_id, "quote": quote})
             break

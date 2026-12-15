@@ -6,8 +6,9 @@ const askStatus = byId('ask-status');
 const ingestStatus = byId('ingest-status');
 const answer = byId('answer');
 const evidence = byId('evidence');
-const controls = ['load', 'fresh', 'ask'].map(byId);
+const controls = ['load', 'fresh', 'ask', 'build-question'].map(byId);
 const initialQuestion = byId('question').value;
+const buildQuestion = 'Why did Decision Ledger change how it cites sources, and which Entire checkpoint records that decision?';
 
 function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -46,7 +47,7 @@ async function refreshLibrary() {
     const checkbox = element('input');
     checkbox.type = 'checkbox';
     checkbox.value = source.id;
-    checkbox.checked = !indexed.includes(source.id);
+    checkbox.checked = !indexed.includes(source.id) && source.id !== 'BUILD-001';
     const label = element('span');
     label.append(element('strong', source.title), element('small', source.id));
     const state = element('small', indexed.includes(source.id) ? 'Indexed' : 'Available', 'source-state');
@@ -131,10 +132,15 @@ byId('question-form').addEventListener('submit', async (event) => {
 });
 
 byId('fresh').addEventListener('click', () => {
-  answer.replaceChildren(element('p', 'Start with a question. Previously indexed memory is ready to recall.', 'empty'));
+  answer.replaceChildren(element('p', 'Start with a question. This conversation starts with an empty history.', 'empty'));
   evidence.replaceChildren(element('p', 'Citations for this conversation will appear here.', 'empty'));
   askStatus.textContent = 'Fresh conversation started.';
   byId('question').value = initialQuestion;
+  byId('question').focus();
+});
+
+byId('build-question').addEventListener('click', () => {
+  byId('question').value = buildQuestion;
   byId('question').focus();
 });
 

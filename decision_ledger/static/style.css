@@ -41,6 +41,7 @@ h1 { font: 500 clamp(39px, 6.1vw, 72px)/1.04 Georgia, serif; letter-spacing: -.0
 h2 { font-size: .95rem; margin: 0; letter-spacing: -.02em; }
 .quiet { padding: 3px 0; color: var(--pine); border: 0; background: none; font-size: .86rem; font-weight: 650; }
 .quiet:hover { text-decoration: underline; }
+.suggestion { margin-top: 5px; font-weight: 550; }
 form { padding: 16px 20px 12px; }
 form label { display: block; font-size: .81rem; font-weight: 650; margin-bottom: 7px; }
 textarea { min-height: 77px; width: 100%; padding: 10px 12px; color: var(--ink); resize: vertical;

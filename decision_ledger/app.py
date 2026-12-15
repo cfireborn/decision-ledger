@@ -29,8 +29,8 @@ STATIC_DIR = Path(__file__).parent / "static"
 SOURCES = {
     "DEC-014": ("Atlas report export design", "DEC-014-export-design.md"),
     "OPS-208": ("Atlas export timeout support issue", "OPS-208-export-timeout.md"),
+    "BUILD-001": ("Decision Ledger citation checkpoint", "BUILD-001-entire-checkpoint.md"),
 }
-PRESET = "Why are Atlas report exports queued, and what would make us reconsider?"
 MEMORY_LOCK = asyncio.Lock()
 SYSTEM_PROMPT = """
 You select verbatim evidence for an engineering decision from the supplied Cognee graph passages.

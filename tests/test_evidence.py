@@ -31,3 +31,7 @@ class EvidenceTest(unittest.TestCase):
             {"section": "Reconsideration condition", "source_id": "OPS-208", "quote": quote},
         ])
         self.assertEqual(validated_quotes(selections, [Passage("DEC-014", passages[0].text)]), [])
+        shortened = selections.model_copy(update={
+            "reconsideration": Selection(source_id="OPS-208", quote="Stay below three seconds"),
+        })
+        self.assertEqual(validated_quotes(shortened, passages), [])
