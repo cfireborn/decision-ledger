@@ -62,17 +62,21 @@ def overlay(path: Path, font: str, size: int, position: str, color: str) -> str:
 
 def render_beat(
     source: Path, start: float, end: float, frames: int,
-    title: Path, detail: Path, caption: Path, output: Path,
+    section: Path, title: Path, detail: Path, caption: Path, output: Path,
+    crop: list[int] | None,
 ) -> None:
+    framing = ["crop=" + ":".join(map(str, crop))] if crop else []
     filters = ",".join([
         f"trim=duration={end - start:.3f}", "setpts=PTS-STARTPTS", f"fps={FPS}", "setsar=1",
+        *framing,
         "scale=1340:868:force_original_aspect_ratio=decrease:force_divisible_by=2",
         "pad=1920:1080:526+(1340-iw)/2:58+(868-ih)/2:color=0xe9ede4",
         "drawbox=x=0:y=948:w=iw:h=132:color=0x183b30:t=fill",
         "drawbox=x=78:y=130:w=48:h=3:color=0x487865:t=fill",
         overlay(WORK / "brand.txt", "Avenir Next", 36, "x=78:y=65", "0x26473a"),
-        overlay(title, "Georgia", 66, "x=78:y=225", "0x183b30"),
-        overlay(detail, "Avenir Next", 27, "x=80:y=530", "0x435849"),
+        overlay(section, "Avenir Next Demi Bold", 30, "x=78:y=166", "0x356e54"),
+        overlay(title, "Georgia", 66, "x=78:y=240", "0x183b30"),
+        overlay(detail, "Avenir Next", 27, "x=80:y=551", "0x435849"),
         overlay(caption, "Avenir Next", 38, "x=(w-tw)/2:y=948+(132-th)/2", "0xffffff"),
         f"tpad=stop_mode=clone:stop={frames}",
     ])
@@ -106,7 +110,8 @@ def compose() -> None:
     for scene_no, scene in enumerate(scenes, 1):
         source = sources[scene["capture"]]
         length = lengths[scene["capture"]]
-        title, detail = (WORK / f"{scene_no:02}-{name}.txt" for name in ("title", "detail"))
+        section, title, detail = (WORK / f"{scene_no:02}-{name}.txt" for name in ("section", "title", "detail"))
+        section.write_text(scene["rubric"], encoding="utf-8")
         title.write_text(scene["title"], encoding="utf-8")
         detail_text = scene["detail"]
         if "{recall}" in detail_text:
@@ -131,7 +136,7 @@ def compose() -> None:
             if not 0 <= start < end <= length:
                 raise ValueError(f"Invalid footage range for {source.name}: {start:.2f} to {end:.2f}")
             clip = WORK / f"beat-{index:02}.mp4"
-            render_beat(source, start, end, frames, title, detail, caption, clip)
+            render_beat(source, start, end, frames, section, title, detail, caption, clip, scene.get("crop"))
             clips.append(clip)
             subtitles.append(f"{index}\n{timestamp(elapsed)} --> {timestamp(elapsed + samples)}\n{caption_text}")
             elapsed += samples

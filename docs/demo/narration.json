@@ -1,57 +1,100 @@
 [
   {
-    "title": "Why reports\nrun in the\nbackground",
-    "detail": "37 seconds to export\n10 seconds before timeout\n\nTwo project records\nalready saved",
+    "rubric": "Demo and storytelling",
+    "title": "Why Atlas\nchanged\nits exports",
+    "detail": "Atlas · Fictional reporting tool\n\n37 seconds to export\n10 seconds before timeout",
     "capture": "after-restart",
     "beats": [
-      { "range": [-3.5, -2.65], "text": "One Atlas export took 37 seconds against a 10-second limit. The team moved exports to the background." },
-      { "range": [-2.65, -1.4], "text": "The design note and support ticket were already saved in Decision Ledger. Both are cited in the answer." },
-      { "range": [-1.4, -0.3], "text": "An engineer on call asks one question and gets the reason and both records in the same place." }
+      { "range": [-3.5, -2.65], "text": "Atlas is a fictional reporting tool. One of its report downloads took 37 seconds against a 10-second limit." },
+      { "range": [-2.65, -1.4], "text": "The team moved exports to the background. Decision Ledger shows why and when they would reconsider." }
     ]
   },
   {
-    "title": "A new chat\nremembers\nthe project",
-    "detail": "App restarted · Same records\n\n{recall} to both citations\nin this recorded run",
-    "capture": "after-restart",
+    "rubric": "Cognee integration",
+    "title": "Save two\nAtlas records",
+    "detail": "Setup replay · Wait shortened\n\nDEC-014 · Design note\nOPS-208 · Support ticket",
+    "capture": "add-support",
+    "crop": [476, 366, 848, 222],
     "beats": [
-      { "range": [0.65, 3.2], "text": "I restarted the app and opened a new chat. I ask the same question with no chat history." },
-      { "range": [-5.3, -3.0], "text": "Cognee looks up the saved records when I ask. Both citations came back in about fifteen seconds in this run." }
+      { "range": [0.55, 2.05], "text": "Earlier, with the design note indexed, I selected the support ticket and clicked Index selected sources." },
+      { "range": [104.85, 105.80], "text": "Cognee reads the bundled files and saves them in a searchable graph. Here you can see both are indexed." }
     ]
   },
   {
-    "title": "Read the\noriginal\nsupport ticket",
-    "detail": "Reports with 100,000 rows\n95 in 100 under 3 seconds\n7 days in a row",
+    "rubric": "Cognee integration",
+    "title": "Recall after\na restart",
+    "detail": "App restarted\nNew chat, same graph",
     "capture": "after-restart",
     "beats": [
-      { "range": [-3.05, -0.7], "text": "At least ninety-five in a hundred exports that size must finish in under three seconds." },
-      { "range": [-1.4, -0.3], "text": "The team would reconsider after seven days in a row at that speed." }
+      { "range": [0.65, 3.2], "text": "I restarted the app and opened a new chat. I send the same question with no chat history." },
+      { "range": [-5.3, -3.0], "text": "Cognee searches the saved graph as I ask. The answer returns with both original records." }
     ]
   },
   {
-    "title": "Trace it\nto the source",
-    "detail": "Only listed samples accepted\nBandit · 0 Python findings",
+    "rubric": "Real-world impact",
+    "title": "One question,\ntwo records",
+    "detail": "{recall} to a cited answer\nin this recorded run",
     "capture": "after-restart",
     "beats": [
-      { "range": [-2.7, -0.3], "text": "Open a citation to read the exact wording. The demo accepts only its listed sample records." }
+      { "range": [-3.9, -2.65], "text": "An engineer on call can ask once and see why the team chose a queue, with both records in the answer." },
+      { "range": [-2.65, -0.3], "text": "They’d reconsider if at least 95 in 100 of those exports took under three seconds for seven days in a row." }
     ]
   },
   {
-    "title": "See how\nwe fixed\nthe citations",
-    "detail": "Old answer: wrong ticket\nFix: match the ticket and quote\n\nSaved in Entire",
+    "rubric": "Technical execution",
+    "title": "Open the\noriginal\nevidence",
+    "detail": "Exact quote and source checked\n\nOPS-208 · Support ticket",
+    "capture": "after-restart",
+    "beats": [
+      { "range": [-3.05, -0.3], "text": "I can open the citation and check the wording. The app verifies each quote against its retrieved source." }
+    ]
+  },
+  {
+    "rubric": "Technical execution",
+    "title": "Show what\nis unknown",
+    "detail": "Separate run · One source\n\nDEC-014 · Design note only",
+    "capture": "design-only",
+    "crop": [850, 326, 30, 164],
+    "beats": [
+      { "range": [-3.2, -0.5], "text": "With only the design note, Decision Ledger says it doesn’t know when the team would revisit the decision." }
+    ]
+  },
+  {
+    "rubric": "Security",
+    "title": "Snyk results",
+    "detail": "Public npm report\npackage.json\n\nCoverage unverified",
+    "capture": "snyk-results",
+    "beats": [
+      { "range": [0, 1.8], "text": "Snyk’s public npm report displays zero known issues. Its dependency coverage is unverified." }
+    ]
+  },
+  {
+    "rubric": "Security",
+    "title": "Scan the\nPython app",
+    "detail": "Bandit · Local source scan\n\nSample IDs are allowlisted",
+    "capture": "bandit-results",
+    "beats": [
+      { "range": [0, 1.8], "text": "Bandit checked the app’s Python source and reported no findings across 279 lines." }
+    ]
+  },
+  {
+    "rubric": "Use of Entire",
+    "title": "Replay the\ncitation fix",
+    "detail": "Old answer: wrong ticket\nFix: verify the source and quote\n\nPublished Entire checkpoint",
     "capture": "entire-checkpoint",
     "beats": [
-      { "range": [0, 1.2], "text": "Entire recorded the work as we built. Here’s the checkpoint for a change we made." },
-      { "range": [0.2, 1.5], "text": "The first answer named the wrong ticket, even though Cognee found the right one." },
-      { "range": [0.6, 1.8], "text": "Now the app checks that the exact quote appears in the record it cites." }
+      { "range": [0, 1.2], "text": "Entire saved the build session. This checkpoint shows a real mistake: the first answer cited the wrong ticket." },
+      { "range": [0.6, 1.8], "text": "We used that example to check the quote against the exact ticket before showing it to the user." }
     ]
   },
   {
-    "title": "The app\nremembers\nits own build",
-    "detail": "BUILD-001\nCitation fix and its\nEntire checkpoint",
+    "rubric": "Use of Entire",
+    "title": "The app\nexplains its\nown build",
+    "detail": "Bonus · Build memory\n\nBUILD-001\nCitation fix and checkpoint",
     "capture": "03-build-memory",
     "beats": [
-      { "range": [1.15, 3.4], "text": "We saved that build record in Cognee too. I ask why we changed the citations." },
-      { "range": [8.1, 10.8], "text": "Decision Ledger finds the reason for the fix and the exact checkpoint that documents it." }
+      { "range": [1.15, 3.4], "text": "We indexed the build record in Cognee too. In a new chat I ask why the citations changed." },
+      { "range": [8.1, 10.8], "text": "Decision Ledger finds why we made the fix and names the same Entire checkpoint." }
     ]
   }
 ]

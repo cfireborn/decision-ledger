@@ -1,64 +1,79 @@
 1
-00:00:00,000 --> 00:00:08,375
-One Atlas export took 37 seconds against a 10-second
-limit. The team moved exports to the background.
+00:00:00,000 --> 00:00:08,667
+Atlas is a fictional reporting tool. One of its report
+downloads took 37 seconds against a 10-second limit.
 
 2
-00:00:08,375 --> 00:00:15,375
-The design note and support ticket were already saved in
-Decision Ledger. Both are cited in the answer.
+00:00:08,667 --> 00:00:15,500
+The team moved exports to the background. Decision Ledger
+shows why and when they would reconsider.
 
 3
-00:00:15,375 --> 00:00:22,000
-An engineer on call asks one question and gets the reason
-and both records in the same place.
+00:00:15,500 --> 00:00:22,917
+Earlier, with the design note indexed, I selected the
+support ticket and clicked Index selected sources.
 
 4
-00:00:22,000 --> 00:00:28,542
-I restarted the app and opened a new chat. I ask the same
-question with no chat history.
+00:00:22,917 --> 00:00:30,167
+Cognee reads the bundled files and saves them in a
+searchable graph. Here you can see both are indexed.
 
 5
-00:00:28,542 --> 00:00:36,125
-Cognee looks up the saved records when I ask. Both
-citations came back in about fifteen seconds in this run.
+00:00:30,167 --> 00:00:36,667
+I restarted the app and opened a new chat. I send the same
+question with no chat history.
 
 6
-00:00:36,125 --> 00:00:42,333
-At least ninety-five in a hundred exports that size must
-finish in under three seconds.
+00:00:36,667 --> 00:00:43,208
+Cognee searches the saved graph as I ask. The answer
+returns with both original records.
 
 7
-00:00:42,333 --> 00:00:47,417
-The team would reconsider after seven days in a row at
-that speed.
+00:00:43,208 --> 00:00:50,125
+An engineer on call can ask once and see why the team
+chose a queue, with both records in the answer.
 
 8
-00:00:47,417 --> 00:00:54,583
-Open a citation to read the exact wording. The demo
-accepts only its listed sample records.
+00:00:50,125 --> 00:00:58,500
+They’d reconsider if at least 95 in 100 of those exports
+took under three seconds for seven days in a row.
 
 9
-00:00:54,583 --> 00:01:00,167
-Entire recorded the work as we built. Here’s the
-checkpoint for a change we made.
+00:00:58,500 --> 00:01:05,625
+I can open the citation and check the wording. The app
+verifies each quote against its retrieved source.
 
 10
-00:01:00,167 --> 00:01:05,500
-The first answer named the wrong ticket, even though
-Cognee found the right one.
+00:01:05,625 --> 00:01:12,208
+With only the design note, Decision Ledger says it doesn’t
+know when the team would revisit the decision.
 
 11
-00:01:05,500 --> 00:01:10,250
-Now the app checks that the exact quote appears in the
-record it cites.
+00:01:12,208 --> 00:01:20,000
+Snyk’s public npm report displays zero known issues. Its
+dependency coverage is unverified.
 
 12
-00:01:10,250 --> 00:01:16,083
-We saved that build record in Cognee too. I ask why we
-changed the citations.
+00:01:20,000 --> 00:01:27,083
+Bandit checked the app’s Python source and reported no
+findings across 279 lines.
 
 13
-00:01:16,083 --> 00:01:22,083
-Decision Ledger finds the reason for the fix and the exact
-checkpoint that documents it.
+00:01:27,083 --> 00:01:34,750
+Entire saved the build session. This checkpoint shows a
+real mistake: the first answer cited the wrong ticket.
+
+14
+00:01:34,750 --> 00:01:41,208
+We used that example to check the quote against the exact
+ticket before showing it to the user.
+
+15
+00:01:41,208 --> 00:01:47,792
+We indexed the build record in Cognee too. In a new chat I
+ask why the citations changed.
+
+16
+00:01:47,792 --> 00:01:53,625
+Decision Ledger finds why we made the fix and names the
+same Entire checkpoint.

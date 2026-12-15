@@ -2,17 +2,24 @@
 
 Decision Ledger helps engineers recover why a team made a technical decision and what would justify reopening it. This is a **Codebase Brain** submission for Agentic AI Hackathon 2.0.
 
-The sample team moved Atlas report exports to a background queue. The design note explains the choice. A separate support issue records the timeout and the condition for reconsidering synchronous delivery. The agent connects them in a fresh conversation and cites the recalled passage behind each claim.
+Atlas is a fictional reporting tool whose users download reports as CSV files. The Atlas team moved exports to a background queue after a slow download hit a timeout. Its sample design note explains the choice. A separate sample support ticket records the timeout and the condition for reconsidering. Both records are bundled as Markdown files. Select them in the source library and choose **Index selected sources** to build Cognee’s local graph. The agent connects the records in a fresh conversation and cites the recalled passage behind each claim.
 
 ## Project Demo
 
-[Watch the narrated demo (1:22, MP4)](media/videos/project-demo.mp4) · [English captions (SRT)](media/videos/project-demo.srt)
+[Watch the narrated demo (1:54, MP4)](media/videos/project-demo.mp4) · [English captions (SRT)](media/videos/project-demo.srt)
 
 [![The populated project shows the Atlas export decision and both source citations](media/videos/project-demo.gif)](media/videos/project-demo.mp4)
 
-*The walkthrough opens on a successful answer in a populated project. It asks the same question in a fresh chat after an app restart, opens the original support ticket, and shows the published Entire checkpoint behind the citation fix. It closes by asking Decision Ledger to recall its own build decision. The browser footage includes open captions and a locally generated [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) voiceover.*
+*The walkthrough begins with a successful answer and both Atlas records indexed. A setup replay shows the support ticket being added to Cognee. After a restart, a new chat retrieves both records and opens the original ticket. A one-source run shows how the app handles a missing fact, and the walkthrough closes on the real Entire checkpoint and the app’s recall of its own build decision. The video includes open captions and a locally generated [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) voiceover.*
 
-At **0:00** the two records are indexed and the answer is visible. At **0:22** the app restarts and answers in a new chat. At **0:55** the walkthrough opens the published checkpoint, and at **1:10** Decision Ledger recalls it from Cognee.
+| Time | On-screen rubric section | What the video shows |
+| --- | --- | --- |
+| 0:00 | Demo and storytelling | The answer is already on screen. Atlas is a fictional reporting tool with a slow export. |
+| 0:16 | Cognee integration | The support ticket is indexed alongside the design note. Both return in a fresh chat after restart. |
+| 0:43 | Real-world impact | An on-call engineer gets the decision and both records from one question. |
+| 0:59 | Technical execution | A citation opens the original ticket. A separate one-source run flags the unknown condition. |
+| 1:12 | Security | The public Snyk npm report and a separate Bandit scan of the app’s Python code. |
+| 1:27 | Use of Entire | A published checkpoint shows why citations changed. The app retrieves the same decision from memory. |
 
 ### Live judging sequence
 
@@ -22,7 +29,7 @@ At **0:00** the two records are indexed and the answer is visible. At **0:22** t
 
 An engineer investigating the decision would normally have to find and cross-check two separate records. In the recorded restart run, one question brought both records together in **14.7 seconds**, measured from the click to the visible citations on the demo machine.
 
-The demo uses bundled sample data. The ingest API rejected an unlisted source ID with HTTP 422, and tests checked exact quote and source matching. A [Bandit](https://bandit.readthedocs.io/en/latest/start.html) 1.9.4 scan of the 279 lines of Python in `decision_ledger/` returned zero findings.
+The demo uses bundled sample data. The ingest API rejected an unlisted source ID with HTTP 422, and tests checked exact quote and source matching. The [public Snyk report](https://snyk.io/test/github/cfireborn/decision-ledger/main?targetFile=package.json) displays zero known issues for `package.json` and leaves dependency coverage unspecified. A separate [Bandit](https://bandit.readthedocs.io/en/latest/start.html) 1.9.4 scan of the 279 lines of Python in `decision_ledger/` returned zero findings. Snyk Code and Python dependency scans are pending authenticated access.
 
 ## Technologies Used
 
@@ -108,7 +115,7 @@ npm run capture
 npm run capture -- 03-build-memory
 ```
 
-To reproduce the judge-focused edit, index `DEC-014` and `OPS-208`, then restart the app in the same workspace. Run `npm run capture -- after-restart` to record and time recall and check the ingest allowlist. Set `DEMO_URL` if the workspace runs on a different port. Capture `03-build-memory` with `BUILD-001` indexed, then run `node scripts/capture-checkpoint.mjs` with Entire on your PATH to capture the published checkpoint excerpt.
+To reproduce the judge-focused edit, start with only `DEC-014` indexed and run `npm run capture -- design-only`. Run `npm run capture -- add-support` to record indexing the support ticket and asking with both sources. Restart the app in the same workspace, then run `npm run capture -- after-restart` to record and time recall and check the ingest allowlist. Set `DEMO_URL` if the workspace runs on a different port. Capture `03-build-memory` with `BUILD-001` indexed, then run `node scripts/capture-checkpoint.mjs` with Entire on your PATH to capture the published checkpoint excerpt. With `bandit` on your PATH, run `node scripts/capture-security.mjs` to capture the public Snyk report and the local Python scan. Update the shot-list ranges to match the new recordings, since indexing and recall times vary.
 
 The [narration and shot list](docs/demo/narration.json) drive the edit. Generate the MP4 and SRT with Python 3.12 and an FFmpeg build with `drawtext` and H.264 support.
 
