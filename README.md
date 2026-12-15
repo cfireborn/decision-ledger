@@ -2,6 +2,8 @@
 
 Decision Ledger helps engineers recover why a team made a technical decision and what would justify reopening it. This is a **Track 1 · Codebase Brain** submission for Agentic AI Hackathon 2.0, based on the Decision Ledger brief.
 
+[YouTube walkthrough](https://youtu.be/sg4-PtvvK7k) · [Live demo](https://cfireborn.github.io/agentichackathon/) · [Demo MP4](media/videos/project-demo.mp4) · [English captions](media/videos/project-demo.srt) · [Development recordings](#development-progress)
+
 ## Snyk Security Results
 
 ![Authenticated Snyk scan and rescan. Zero source and npm findings. Python findings fell from 32 to 17. The App Security Score stayed at 0 out of 10.](media/snyk-scan.png)
@@ -14,11 +16,9 @@ Snyk lists no fixed release for 16 of the 17 remaining findings, including both 
 
 ## Project Demo
 
-[Open the live Decision Ledger prototype](https://cfireborn.github.io/agentichackathon/). The hosted demo starts with all three sample sources indexed. GitHub Pages serves the interface, and HTTPS requests reach the demo machine's FastAPI, Cognee, and Ollama runtime.
+The hosted demo starts with all three sample sources indexed. GitHub Pages serves the interface, and HTTPS requests reach the demo machine's FastAPI, Cognee, and Ollama runtime.
 
 Atlas is a fictional reporting tool whose users download reports as CSV files. The Atlas team moved exports to a background queue after a slow download hit a timeout. Its sample design note explains the choice. A separate sample support ticket records the timeout and the condition for reconsidering. Both records are bundled as Markdown files. Select them in the source library and choose **Index selected sources** to build Cognee’s local graph. The agent connects the records in a fresh conversation and cites the recalled passage behind each claim.
-
-[Watch the narrated demo (2:08, MP4)](media/videos/project-demo.mp4) · [English captions (SRT)](media/videos/project-demo.srt)
 
 [![The populated project shows the Atlas export decision and both source citations](media/videos/project-demo.gif)](media/videos/project-demo.mp4)
 
