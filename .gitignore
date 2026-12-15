@@ -30,6 +30,7 @@ capture/
 .capture/
 tmp/videos/
 *.mp4
+!media/videos/project-demo.mp4
 *.mov
 *.webm
 *.mkv

@@ -6,9 +6,11 @@ The sample team moved Atlas report exports to a background queue. The design not
 
 ## Project Demo
 
-![A fresh conversation recalls the Atlas export decision and opens operational evidence](media/videos/project-demo.gif)
+[Watch the narrated demo (1:17, MP4)](media/videos/project-demo.mp4) · [English captions (SRT)](media/videos/project-demo.srt)
 
-*Decision Ledger opens a new conversation, recalls the queue decision and its reconsideration condition from the saved graph, then opens the support issue behind the condition.*
+[![A fresh conversation recalls the Atlas export decision and opens operational evidence](media/videos/project-demo.gif)](media/videos/project-demo.mp4)
+
+*The walkthrough starts with the design note alone, adds the timeout issue, then asks Decision Ledger about its own Entire checkpoint. Real browser footage includes open captions and a voiceover generated locally with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M).*
 
 The design-only case is useful in the live demo. Index `DEC-014` by itself in an empty workspace and ask the prefilled question. The ledger can explain the design and leaves the reconsideration condition unknown. Index `OPS-208`, choose **New conversation**, and ask again. The 37-second export and the seven-day condition now have a source.
 
@@ -94,4 +96,14 @@ npm ci
 npx playwright install chromium
 npm run capture
 npm run capture -- 03-build-memory
+```
+
+To reproduce the narrated edit, capture `design-only` from a local workspace with only `DEC-014` indexed. Run `add-support` against that same workspace to record indexing `OPS-208` and asking again. Use `DEMO_URL` if that workspace runs on another port. Capture `03-build-memory` with `BUILD-001` indexed.
+
+The [narration and shot list](docs/demo/narration.json) drive the edit. Generate the MP4 and SRT with Python 3.12 and an FFmpeg build with `drawtext` and H.264 support.
+
+```bash
+python3.12 -m venv .capture/voice-venv
+.capture/voice-venv/bin/pip install 'kokoro==0.9.4' soundfile
+.capture/voice-venv/bin/python scripts/narrate-demo.py
 ```

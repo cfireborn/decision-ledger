@@ -1,0 +1,69 @@
+1
+00:00:00,000 --> 00:00:05,208
+Decision Ledger helps engineers recover why a team made a
+decision.
+
+2
+00:00:05,208 --> 00:00:10,042
+Here, the Atlas team moved report exports to a background
+queue.
+
+3
+00:00:10,042 --> 00:00:15,792
+With only the design note indexed, the ledger can explain
+why the team chose a queue.
+
+4
+00:00:15,792 --> 00:00:20,625
+The ledger leaves the condition for revisiting the
+decision unknown.
+
+5
+00:00:20,625 --> 00:00:25,500
+I index the timeout issue alongside the design note in
+Cognee.
+
+6
+00:00:25,500 --> 00:00:30,917
+Once they’re indexed, I open a fresh conversation and ask
+the same question.
+
+7
+00:00:30,917 --> 00:00:35,250
+The answer comes from passages in the saved knowledge
+graph.
+
+8
+00:00:35,250 --> 00:00:41,250
+The issue records a thirty-seven-second export against a
+ten-second gateway limit.
+
+9
+00:00:41,250 --> 00:00:48,625
+The team would reconsider after seven straight days below
+three seconds at the ninety-fifth percentile.
+
+10
+00:00:48,625 --> 00:00:54,542
+Each quote is checked against the recalled passage. Click
+the citation to read the source.
+
+11
+00:00:54,542 --> 00:00:59,208
+Decision Ledger can also explain a decision from its own
+build.
+
+12
+00:00:59,208 --> 00:01:05,458
+An early answer cited the wrong issue number even though
+its reference had the right one.
+
+13
+00:01:05,458 --> 00:01:11,292
+The team added source and quote verification and recorded
+the change in Entire.
+
+14
+00:01:11,292 --> 00:01:17,167
+Cognee recalls that checkpoint, so the reason for the fix
+is right there with the decision.

@@ -1,0 +1,51 @@
+[
+  {
+    "title": "Why did we\nbuild it this\nway?",
+    "detail": "Find the decision, its rationale,\nand what would reopen it.",
+    "capture": "design-only",
+    "beats": [
+      { "range": [0.5, 1.1], "text": "Decision Ledger helps engineers recover why a team made a decision." },
+      { "range": [1.1, 2.1], "text": "Here, the Atlas team moved report exports to a background queue." }
+    ]
+  },
+  {
+    "title": "Start with\nthe design\nnote",
+    "detail": "DEC-014\nAtlas report export design",
+    "capture": "design-only",
+    "beats": [
+      { "range": [-4.5, -2.9], "text": "With only the design note indexed, the ledger can explain why the team chose a queue." },
+      { "range": [-2.9, -0.6], "text": "The ledger leaves the condition for revisiting the decision unknown." }
+    ]
+  },
+  {
+    "title": "Add the\ntimeout issue",
+    "detail": "OPS-208\nAtlas export timeout",
+    "capture": "add-support",
+    "beats": [
+      { "range": [0.65, 3.25], "text": "I index the timeout issue alongside the design note in Cognee." },
+      { "range": [-10.1, -7.9], "text": "Once they’re indexed, I open a fresh conversation and ask the same question." },
+      { "range": [-5.2, -3.1], "text": "The answer comes from passages in the saved knowledge graph." }
+    ]
+  },
+  {
+    "title": "Check what\nthe source\nactually says",
+    "detail": "37-second export\n10-second gateway limit\n3-second p95 target",
+    "capture": "add-support",
+    "beats": [
+      { "range": [-3.7, -3.15], "text": "The issue records a thirty-seven-second export against a ten-second gateway limit." },
+      { "range": [-3.15, -2.95], "text": "The team would reconsider after seven straight days below three seconds at the ninety-fifth percentile." },
+      { "range": [-2.95, -0.35], "text": "Each quote is checked against the recalled passage. Click the citation to read the source." }
+    ]
+  },
+  {
+    "title": "Recall a\ndecision from\nits own build",
+    "detail": "BUILD-001\nDecision Ledger citation\ncheckpoint",
+    "capture": "03-build-memory",
+    "beats": [
+      { "range": [1.15, 3.4], "text": "Decision Ledger can also explain a decision from its own build." },
+      { "range": [6.8, 8.0], "text": "An early answer cited the wrong issue number even though its reference had the right one." },
+      { "range": [8.0, 9.2], "text": "The team added source and quote verification and recorded the change in Entire." },
+      { "range": [9.2, 10.8], "text": "Cognee recalls that checkpoint, so the reason for the fix is right there with the decision." }
+    ]
+  }
+]
