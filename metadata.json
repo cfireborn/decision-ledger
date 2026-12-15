@@ -1,0 +1,50 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01M9XHNSE41MRT85484VZMJNWP",
+  "strategy": "manual-commit",
+  "branch": "main",
+  "checkpoints_count": 2,
+  "files_touched": [
+    ".gitignore",
+    "GLOSSARY.md",
+    "data/DEC-014-export-design.md",
+    "data/OPS-208-export-timeout.md",
+    "decision_ledger/__init__.py",
+    "decision_ledger/app.py",
+    "decision_ledger/config.py",
+    "decision_ledger/static/app.js",
+    "decision_ledger/static/index.html",
+    "decision_ledger/static/style.css",
+    "requirements.txt"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 124219,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 2226386,
+    "output_tokens": 31578,
+    "api_call_count": 32
+  },
+  "redaction": {
+    "replacements": 6,
+    "layers": {
+      "betterleaks": 1,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 4,
+      "credentialed_uri": 0,
+      "entropy": 2,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
