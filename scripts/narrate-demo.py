@@ -104,11 +104,15 @@ def compose() -> None:
     tail = round(0.25 * SAMPLE_RATE)
 
     for scene_no, scene in enumerate(scenes, 1):
-        title, detail = (WORK / f"{scene_no:02}-{name}.txt" for name in ("title", "detail"))
-        title.write_text(scene["title"], encoding="utf-8")
-        detail.write_text(scene["detail"], encoding="utf-8")
         source = sources[scene["capture"]]
         length = lengths[scene["capture"]]
+        title, detail = (WORK / f"{scene_no:02}-{name}.txt" for name in ("title", "detail"))
+        title.write_text(scene["title"], encoding="utf-8")
+        detail_text = scene["detail"]
+        if "{recall}" in detail_text:
+            measurement = json.loads(source.with_suffix(".json").read_text(encoding="utf-8"))
+            detail_text = detail_text.replace("{recall}", f"{measurement['recallMs'] / 1000:.1f} seconds")
+        detail.write_text(detail_text, encoding="utf-8")
 
         for beat in scene["beats"]:
             index = len(clips) + 1

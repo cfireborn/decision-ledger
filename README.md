@@ -6,13 +6,17 @@ The sample team moved Atlas report exports to a background queue. The design not
 
 ## Project Demo
 
-[Watch the narrated demo (1:17, MP4)](media/videos/project-demo.mp4) · [English captions (SRT)](media/videos/project-demo.srt)
+[Watch the narrated demo (1:25, MP4)](media/videos/project-demo.mp4) · [English captions (SRT)](media/videos/project-demo.srt)
 
 [![A fresh conversation recalls the Atlas export decision and opens operational evidence](media/videos/project-demo.gif)](media/videos/project-demo.mp4)
 
-*The walkthrough starts with the design note alone, adds the timeout issue, then asks Decision Ledger about its own Entire checkpoint. Real browser footage includes open captions and a voiceover generated locally with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M).*
+*The walkthrough asks the same question in an empty workspace and after an app restart with two indexed sources. It opens the published Entire checkpoint and then asks Decision Ledger to recall that decision. Real browser footage includes open captions and a voiceover generated locally with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M).*
 
-The design-only case is useful in the live demo. Index `DEC-014` by itself in an empty workspace and ask the prefilled question. The ledger can explain the design and leaves the reconsideration condition unknown. Index `OPS-208`, choose **New conversation**, and ask again. The 37-second export and the seven-day condition now have a source.
+In the recorded restart run, one question surfaced both source records in 14.7 seconds from clicking **Ask memory** to displaying the verified citations. The demo uses bundled sample data. The same run verified that the ingest API rejects an unlisted source ID with HTTP 422.
+
+At **0:00** the app has an empty graph. At **0:26** it recalls the saved records after a restart. At **0:56** we open the Entire checkpoint, and at **1:13** the app recalls it from Cognee.
+
+For live judging, ask the prefilled question in an empty workspace. Then open a restarted workspace with `DEC-014` and `OPS-208` indexed, choose **New conversation**, and ask again. Open `OPS-208` beside the seven-day reconsideration condition. Finish by opening the [Entire checkpoint](#entire-checkpoint) and asking the app why its citation workflow changed.
 
 ## Technologies Used
 
@@ -98,7 +102,7 @@ npm run capture
 npm run capture -- 03-build-memory
 ```
 
-To reproduce the narrated edit, capture `design-only` from a local workspace with only `DEC-014` indexed. Run `add-support` against that same workspace to record indexing `OPS-208` and asking again. Use `DEMO_URL` if that workspace runs on another port. Capture `03-build-memory` with `BUILD-001` indexed.
+To reproduce the judge-focused edit, run `npm run capture -- empty-memory` in an empty workspace. In a second workspace with only `DEC-014` indexed, run `npm run capture -- add-support` to record indexing `OPS-208`. Restart that workspace with the same state directory and run `npm run capture -- after-restart` to time recall and check the ingest allowlist. Set `DEMO_URL` for each workspace if it runs on a different port. Capture `03-build-memory` with `BUILD-001` indexed, then run `node scripts/capture-checkpoint.mjs` with Entire on your PATH to capture the published checkpoint excerpt.
 
 The [narration and shot list](docs/demo/narration.json) drive the edit. Generate the MP4 and SRT with Python 3.12 and an FFmpeg build with `drawtext` and H.264 support.
 
