@@ -44,15 +44,19 @@ SECTIONS = {
 
 
 def graph_passages(contexts: Iterable[str], sources: Mapping[str, object]) -> list[Passage]:
+    # Legacy Python Cognee puts the original question outside the node markers.
+    texts = (text for context in contexts for text in NODE_CONTENT.findall(context))
+    return source_passages(texts, sources)
+
+
+def source_passages(texts: Iterable[str], sources: Mapping[str, object]) -> list[Passage]:
     passages = []
     seen = set()
-    for context in contexts:
-        # Cognee includes the original query outside the graph node content markers.
-        for text in NODE_CONTENT.findall(context):
-            match = SOURCE_LINE.search(text)
-            if match and match[1] in sources and text not in seen:
-                passages.append(Passage(match[1], text))
-                seen.add(text)
+    for text in texts:
+        source_ids = SOURCE_LINE.findall(text)
+        if len(source_ids) == 1 and source_ids[0] in sources and text not in seen:
+            passages.append(Passage(source_ids[0], text))
+            seen.add(text)
     return passages
 
 

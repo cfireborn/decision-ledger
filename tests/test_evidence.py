@@ -1,6 +1,6 @@
 import unittest
 
-from decision_ledger.evidence import AnswerSelections, Passage, Selection, graph_passages, validated_quotes
+from decision_ledger.evidence import AnswerSelections, Passage, Selection, graph_passages, source_passages, validated_quotes
 
 
 class EvidenceTest(unittest.TestCase):
@@ -9,6 +9,14 @@ class EvidenceTest(unittest.TestCase):
         self.assertEqual(
             graph_passages([text], {"DEC-014": True, "OPS-208": True}),
             [Passage("DEC-014", "Source ID: DEC-014\nDesign note")],
+        )
+
+    def test_native_passages_keep_exact_text_from_one_known_source(self):
+        design = "Source ID: DEC-014\nDecision: Use a queue."
+        support = "Source ID: OPS-208\nReconsideration condition: Stay below three seconds."
+        self.assertEqual(
+            source_passages([design, design, support, design + "\n" + support], {"DEC-014": True}),
+            [Passage("DEC-014", design)],
         )
 
     def test_link_to_issue_cannot_support_reconsideration(self):

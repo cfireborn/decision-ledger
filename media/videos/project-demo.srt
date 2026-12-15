@@ -54,36 +54,36 @@ With only the design note, Decision Ledger says it doesn’t
 know when the team would revisit the decision.
 
 12
-00:01:20,167 --> 00:01:28,625
-Snyk found zero issues in the application code and npm
-tooling. It found 32 in the Python dependencies.
+00:01:20,167 --> 00:01:27,500
+We moved the graph to native Cognee and PostgreSQL. It
+still recalls the same Atlas decisions.
 
 13
-00:01:28,625 --> 00:01:36,208
-We removed an unused dependency. The rescan found 17
-remaining issues, two of them critical.
+00:01:27,500 --> 00:01:36,917
+Snyk found zero issues in the application code and all 356
+Python, npm, and Rust dependencies scanned.
 
 14
-00:01:36,208 --> 00:01:41,833
-The score stays at zero because more than ten findings are
-above low severity.
+00:01:36,917 --> 00:01:42,542
+That gives the migrated project a ten out of ten on the
+App Security Score.
 
 15
-00:01:41,833 --> 00:01:49,500
+00:01:42,542 --> 00:01:50,208
 Entire saved the build session. This checkpoint shows a
 real mistake: the first answer cited the wrong ticket.
 
 16
-00:01:49,500 --> 00:01:55,958
+00:01:50,208 --> 00:01:56,667
 We used that example to check the quote against the exact
 ticket before showing it to the user.
 
 17
-00:01:55,958 --> 00:02:02,542
+00:01:56,667 --> 00:02:03,250
 We indexed the build record in Cognee too. In a new chat I
 ask why the citations changed.
 
 18
-00:02:02,542 --> 00:02:08,375
+00:02:03,250 --> 00:02:09,083
 Decision Ledger finds why we made the fix and names the
 same Entire checkpoint.

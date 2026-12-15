@@ -1,0 +1,355 @@
+diff --git a/Cargo.toml b/Cargo.toml
+index 35c008f..3b38d62 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -153,11 +153,11 @@ tar = "0.4"
+ flate2 = "1"
+ md-5 = "0.10"
+ sha2 = "0.10"
+-sophia_api = "0.8"
+-sophia_inmem = "0.8"
+-sophia_jsonld = "0.8"
+-sophia_turtle = "0.8"
+-sophia_xml = "0.8"
++sophia_api = "0.10"
++sophia_inmem = "0.10"
++sophia_jsonld = "0.10"
++sophia_turtle = "0.10"
++sophia_xml = "0.10"
+ thiserror = "2.0"
+ tiktoken-rs = "0.6"
+ # `preserve_order` is enabled workspace-wide, deliberately, so that no crate can
+diff --git a/crates/cli/src/bin/decision-ledger-bridge.rs b/crates/cli/src/bin/decision-ledger-bridge.rs
+new file mode 100644
+index 0000000..5a48625
+--- /dev/null
++++ b/crates/cli/src/bin/decision-ledger-bridge.rs
+@@ -0,0 +1,199 @@
++use std::collections::BTreeSet;
++use std::error::Error;
++use std::io::{self, Read};
++use std::path::Path;
++use std::sync::Arc;
++
++use cognee::api::{RecallOptions, RecallScope, RememberStatus, recall, remember};
++use cognee::cognify::ItemStatus;
++use cognee::prelude::{
++    AddPipeline, DataInput, IngestDb, RayonThreadPool, SearchBuilder, SearchType,
++};
++use cognee::{ComponentManager, ConfigManager, PipelineContext, Settings};
++use serde::Deserialize;
++use serde_json::{Value, json};
++use uuid::Uuid;
++
++const MAX_REQUEST_BYTES: u64 = 65_536;
++const TOP_K: usize = 30;
++
++#[derive(Deserialize)]
++#[serde(tag = "operation", rename_all = "snake_case", deny_unknown_fields)]
++enum Request {
++    Index { dataset: String, paths: Vec<String> },
++    Recall { dataset: String, question: String },
++}
++
++type BridgeResult<T> = Result<T, Box<dyn Error + Send + Sync>>;
++
++fn main() -> BridgeResult<()> {
++    let mut input = Vec::new();
++    io::stdin()
++        .lock()
++        .take(MAX_REQUEST_BYTES + 1)
++        .read_to_end(&mut input)?;
++    if input.len() as u64 > MAX_REQUEST_BYTES {
++        return Err(io::Error::new(io::ErrorKind::InvalidInput, "Oversized bridge request").into());
++    }
++    let request: Request = serde_json::from_slice(&input)?;
++    let settings = Settings::load_from_env();
++    let owner_id = Uuid::parse_str(&settings.default_user_id)?;
++    let cm = ComponentManager::new(ConfigManager::new(settings));
++    cm.config().check_strict()?;
++    let runtime = tokio::runtime::Builder::new_multi_thread()
++        .enable_all()
++        .build()?;
++    let response = runtime.block_on(async {
++        let result = match request {
++            Request::Index { dataset, paths } => index(&cm, owner_id, &dataset, paths).await,
++            Request::Recall { dataset, question } => {
++                retrieve(&cm, owner_id, &dataset, &question).await
++            }
++        };
++        cm.close().await;
++        result
++    });
++    println!("{}", response?);
++    Ok(())
++}
++
++async fn index(
++    cm: &ComponentManager,
++    owner_id: Uuid,
++    dataset: &str,
++    paths: Vec<String>,
++) -> BridgeResult<Value> {
++    if paths.is_empty() || paths.iter().any(|path| !Path::new(path).is_absolute()) {
++        return Err(
++            io::Error::new(io::ErrorKind::InvalidInput, "Expected absolute input paths").into(),
++        );
++    }
++    let storage = cm.storage().await?;
++    let database = cm.database().await?;
++    let graph_db = cm.graph_db().await?;
++    let vector_db = cm.vector_db().await?;
++    let embedding = cm.embedding_engine().await?;
++    let llm = cm.llm().await?;
++    let (repo_sources, mut cognify_config, personalization) = {
++        let settings = cm.settings();
++        (
++            settings.repo_sources(),
++            settings.cognify_config(),
++            settings.preference_config(),
++        )
++    };
++    if let Some(backend) = cm.graph_extractor(None, &Value::Null).await? {
++        cognify_config = cognify_config.with_graph_backend(backend);
++    }
++    let pipeline = Arc::new(
++        AddPipeline::new(storage.clone(), database.clone() as Arc<dyn IngestDb>)
++            .with_thread_pool(Arc::new(RayonThreadPool::with_default_threads()?))
++            .with_graph_db(graph_db.clone())
++            .with_vector_db(vector_db.clone())
++            .with_database(database.clone())
++            .with_repo_sources(repo_sources)
++            .with_loader_registry(cm.add_loader_registry().await),
++    );
++    let expected_items = paths.len();
++    let result = remember(
++        paths.into_iter().map(DataInput::FilePath).collect(),
++        dataset,
++        None,
++        false,
++        owner_id,
++        None,
++        pipeline,
++        llm,
++        storage,
++        graph_db,
++        vector_db,
++        embedding,
++        Some(database),
++        None,
++        None,
++        cm.ontology_resolver(None).await?,
++        Arc::new(cognify_config),
++        None,
++        personalization,
++        false,
++    )
++    .await?;
++    let complete = result.cognify_result.as_ref().is_some_and(|graph| {
++        graph.failures.is_empty()
++            && graph.items.iter().all(|item| {
++                matches!(
++                    item.status,
++                    ItemStatus::Completed | ItemStatus::AlreadyCompleted
++                )
++            })
++    });
++    if !matches!(result.status, RememberStatus::Completed)
++        || result.items_processed != expected_items
++        || !complete
++    {
++        return Err(io::Error::other(
++            result
++                .error
++                .unwrap_or_else(|| "Graph build incomplete".into()),
++        )
++        .into());
++    }
++    Ok(json!({"status": "completed"}))
++}
++
++async fn retrieve(
++    cm: &ComponentManager,
++    owner_id: Uuid,
++    dataset: &str,
++    question: &str,
++) -> BridgeResult<Value> {
++    let database = cm.database().await?;
++    let graph_db = cm.graph_db().await?;
++    let per_dataset_storage = cm.dataset_storage().await?.is_some();
++    let orchestrator = SearchBuilder::new(
++        cm.vector_db().await?,
++        cm.embedding_engine().await?,
++        graph_db,
++        cm.llm().await?,
++        database.clone(),
++    )
++    .with_tuning(cm.settings().search_tuning())
++    .with_dataset_resolver(database as Arc<dyn IngestDb>)
++    .with_search_history_logging(false)
++    .with_per_dataset_storage(per_dataset_storage)
++    .build();
++    let result = recall(
++        question,
++        Some(SearchType::GraphCompletion),
++        Some(vec![dataset.to_owned()]),
++        None,
++        TOP_K,
++        false,
++        None,
++        Some(&owner_id.to_string()),
++        &orchestrator,
++        None,
++        None,
++        Some(vec![RecallScope::Graph]),
++        Some(RecallOptions {
++            only_context: Some(true),
++            ..Default::default()
++        }),
++    )
++    .await?;
++    let mut passages = BTreeSet::new();
++    // The context contains the stored node text. The prompt and generated
++    // search output are intentionally never accepted as evidence.
++    if let Some(context) = result.search_response.and_then(|response| response.context) {
++        for item in context.values().flatten() {
++            for key in ["source_text", "target_text"] {
++                if let Some(text) = item.payload.get(key).and_then(Value::as_str)
++                    && text.lines().any(|line| line.starts_with("Source ID:"))
++                {
++                    passages.insert(text.to_owned());
++                }
++            }
++        }
++    }
++    Ok(json!({"passages": passages}))
++}
+diff --git a/crates/ontology/Cargo.toml b/crates/ontology/Cargo.toml
+index bd9239b..af48a3c 100644
+--- a/crates/ontology/Cargo.toml
++++ b/crates/ontology/Cargo.toml
+@@ -29,6 +29,7 @@ blake2 = { workspace = true }
+ # RDF/OWL parsing and graph operations
+ sophia_api = { workspace = true }
+ sophia_inmem = { workspace = true }
++sophia_iri = "0.10"
+ sophia_turtle = { workspace = true }
+ sophia_xml = { workspace = true }
+ sophia_jsonld = { workspace = true }
+diff --git a/crates/ontology/src/builder.rs b/crates/ontology/src/builder.rs
+index bfa6e66..d482e63 100644
+--- a/crates/ontology/src/builder.rs
++++ b/crates/ontology/src/builder.rs
+@@ -239,13 +239,15 @@ fn first_literal_by_predicate<T: Term>(
+     for triple_result in graph.triples_matching(Any, [predicate], Any) {
+         let triple = triple_result
+             .map_err(|e| OntologyError::MatchingError(format!("Failed to collect {what}: {e}")))?;
+-        let Some(subject) = triple.s().iri() else {
++        let term = triple.s();
++        let Some(subject) = term.iri() else {
+             continue;
+         };
+         if !wanted.contains(subject.as_str()) {
+             continue;
+         }
+-        let Some(value) = triple.o().lexical_form() else {
++        let term = triple.o();
++        let Some(value) = term.lexical_form() else {
+             continue;
+         };
+         found
+diff --git a/crates/ontology/src/loader.rs b/crates/ontology/src/loader.rs
+index b7f679c..9c2f1ef 100644
+--- a/crates/ontology/src/loader.rs
++++ b/crates/ontology/src/loader.rs
+@@ -24,6 +24,7 @@ use sophia_api::prelude::{Iri, Quad, QuadParser, QuadSource};
+ use sophia_api::source::TripleSource;
+ use sophia_inmem::dataset::FastDataset;
+ use sophia_inmem::graph::FastGraph;
++use sophia_iri::resolve::BaseIriRef;
+ use sophia_jsonld::JsonLdParser;
+ use sophia_turtle::parser::nq;
+ use sophia_turtle::parser::nt;
+@@ -499,6 +500,12 @@ fn source_base_iri(filename: Option<&str>) -> Option<Iri<String>> {
+     Iri::new(url.to_string()).ok()
+ }
+ 
++fn turtle_base(base: Option<&Iri<String>>) -> OntologyResult<Option<BaseIriRef<Box<str>>>> {
++    base.map(|iri| BaseIriRef::new(iri.as_str().into()))
++        .transpose()
++        .map_err(|error| OntologyError::ParseError(format!("Invalid RDF base IRI: {error}")))
++}
++
+ /// Parse RDF content in one format, resolving relative IRIs against `base`
+ /// (N-Triples and N-Quads have none; JSON-LD keeps its own `@base`). Quad
+ /// formats keep their default graph.
+@@ -510,9 +517,7 @@ fn parse_rdf(
+     let parse_error =
+         |e: &dyn std::fmt::Display| OntologyError::ParseError(format!("{format} parse error: {e}"));
+     match format {
+-        RdfFormat::Turtle | RdfFormat::N3 => TurtleParser {
+-            base: base.cloned(),
+-        }
++        RdfFormat::Turtle | RdfFormat::N3 => TurtleParser::new().with_base(turtle_base(base)?)
+         .parse_str(content)
+         .collect_triples()
+         .map_err(|e| parse_error(&e)),
+@@ -527,9 +532,7 @@ fn parse_rdf(
+         .map_err(|e| parse_error(&e)),
+         RdfFormat::JsonLd => parse_jsonld(content).map_err(|e| parse_error(&e)),
+         RdfFormat::TriG => {
+-            let dataset: FastDataset = TriGParser {
+-                base: base.cloned(),
+-            }
++            let dataset: FastDataset = TriGParser::new().with_base(turtle_base(base)?)
+             .parse_str(content)
+             .collect_quads()
+             .map_err(|e| parse_error(&e))?;
+diff --git a/crates/ontology/src/rdflib.rs b/crates/ontology/src/rdflib.rs
+index 82e31a2..c1c5530 100644
+--- a/crates/ontology/src/rdflib.rs
++++ b/crates/ontology/src/rdflib.rs
+@@ -236,17 +236,20 @@ fn bfs_extract_subgraph(
+             let triple = triple_result
+                 .map_err(|e| OntologyError::MatchingError(format!("BFS traversal error: {e}")))?;
+ 
+-            let Some(source_iri) = triple.s().iri() else {
++            let term = triple.s();
++            let Some(source_iri) = term.iri() else {
+                 continue;
+             };
+             if source_iri.as_str() != current_uri {
+                 continue;
+             }
+ 
+-            let Some(pred_iri) = triple.p().iri() else {
++            let term = triple.p();
++            let Some(pred_iri) = term.iri() else {
+                 continue;
+             };
+-            let Some(target_iri) = triple.o().iri() else {
++            let term = triple.o();
++            let Some(target_iri) = term.iri() else {
+                 continue;
+             };
+ 
+@@ -290,13 +293,16 @@ fn bfs_extract_subgraph(
+                     OntologyError::MatchingError(format!("BFS inverse traversal error: {e}"))
+                 })?;
+ 
+-                let Some(src_iri) = triple.s().iri() else {
++                let term = triple.s();
++                let Some(src_iri) = term.iri() else {
+                     continue;
+                 };
+-                let Some(pred_iri) = triple.p().iri() else {
++                let term = triple.p();
++                let Some(pred_iri) = term.iri() else {
+                     continue;
+                 };
+-                let Some(obj_iri) = triple.o().iri() else {
++                let term = triple.o();
++                let Some(obj_iri) = term.iri() else {
+                     continue;
+                 };
+                 if obj_iri.as_str() != current_uri {

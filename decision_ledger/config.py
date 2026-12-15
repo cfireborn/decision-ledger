@@ -1,8 +1,9 @@
-"""Process configuration that must run before importing Cognee."""
+"""Process configuration shared by Decision Ledger and its native bridge."""
 
 from __future__ import annotations
 
 import os
+from hashlib import sha256
 from pathlib import Path
 
 
@@ -21,47 +22,15 @@ def _state_home() -> Path:
 
 
 STATE_HOME = _state_home()
-COGNEE_DATA_HOME = STATE_HOME / "data"
-COGNEE_SYSTEM_HOME = STATE_HOME / "system"
-COGNEE_CACHE_HOME = STATE_HOME / "cache"
-COGNEE_LOG_HOME = STATE_HOME / "logs"
-STATUS_PATH = STATE_HOME / "app_status.json"
+DATABASE_URL = os.environ.get("DECISION_LEDGER_DATABASE_URL", "")
+COGNEE_BIN = Path(os.environ.get(
+    "DECISION_LEDGER_COGNEE_BIN", str(REPO_ROOT / "native" / "bin" / "decision-ledger-bridge")
+)).expanduser().resolve()
+LLM_ENDPOINT = os.environ.get("LLM_ENDPOINT", "http://127.0.0.1:11434").rstrip("/")
+LLM_MODEL = os.environ.get("LLM_MODEL", "qwen3:8b")
 
-
-def configure_environment() -> None:
-    """Set safe local defaults before the Cognee package is imported."""
-
-    STATE_HOME.mkdir(parents=True, exist_ok=True)
-    for directory in (
-        COGNEE_DATA_HOME,
-        COGNEE_SYSTEM_HOME,
-        COGNEE_CACHE_HOME,
-        COGNEE_LOG_HOME,
-    ):
-        directory.mkdir(parents=True, exist_ok=True)
-
-    defaults = {
-        "ENABLE_BACKEND_ACCESS_CONTROL": "false",
-        "CACHING": "false",
-        "LLM_PROVIDER": "ollama",
-        "LLM_MODEL": "qwen3:8b",
-        "LLM_ENDPOINT": "http://127.0.0.1:11434",
-        "LLM_API_KEY": "ollama",
-        "LLM_TEMPERATURE": "0",
-        "EMBEDDING_PROVIDER": "ollama",
-        "EMBEDDING_MODEL": "embeddinggemma:latest",
-        "EMBEDDING_ENDPOINT": "http://127.0.0.1:11434/api/embed",
-        "EMBEDDING_DIMENSIONS": "768",
-        "EMBEDDING_MAX_COMPLETION_TOKENS": "1024",
-        "DATA_ROOT_DIRECTORY": str(COGNEE_DATA_HOME),
-        "SYSTEM_ROOT_DIRECTORY": str(COGNEE_SYSTEM_HOME),
-        "CACHE_ROOT_DIRECTORY": str(COGNEE_CACHE_HOME),
-        "COGNEE_LOGS_DIR": str(COGNEE_LOG_HOME),
-    }
-    for key, value in defaults.items():
-        os.environ.setdefault(key, value)
-    if os.environ.get("DECISION_LEDGER_PUBLIC_ORIGIN"):
-        os.environ.setdefault("TELEMETRY_DISABLED", "1")
-
-
-configure_environment()
+# The legacy SQLite/LanceDB graph is reindexed in PostgreSQL. Keep status
+# separate from that graph and from other databases pointed at by this app.
+database_key = sha256(DATABASE_URL.encode()).hexdigest()[:16]
+STATUS_PATH = STATE_HOME / f"native_app_status_{database_key}.json"
+STATE_HOME.mkdir(parents=True, exist_ok=True)

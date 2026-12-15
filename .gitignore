@@ -25,6 +25,10 @@ logs/
 *.ladybug/
 *.wal
 
+# Native Cognee build artifacts
+.native-build/
+native/bin/
+
 # Capture scratch space and temporary videos
 capture/
 .capture/

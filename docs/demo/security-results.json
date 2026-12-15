@@ -2,40 +2,9 @@
   "date": "2026-12-15",
   "snykVersion": "1.1309.1",
   "scorecardRevision": "6e1f27605fe278eed347b10dab6f39b3501f1486",
-  "beforeRevision": "d75464c668a2f38b6cf7ed67f09900758cd24217",
+  "beforeRevision": "8d615d55c9ea8f2fe457344dd15a1124af0b7628",
+  "nativeTarget": "aarch64-apple-darwin",
   "before": {
-    "score": 0,
-    "code": {
-      "issues": 0,
-      "severity": {
-        "critical": 0,
-        "high": 0,
-        "medium": 0,
-        "low": 0
-      }
-    },
-    "python": {
-      "dependencies": 170,
-      "issues": 32,
-      "severity": {
-        "critical": 2,
-        "high": 18,
-        "medium": 11,
-        "low": 1
-      }
-    },
-    "npm": {
-      "dependencies": 2,
-      "issues": 0,
-      "severity": {
-        "critical": 0,
-        "high": 0,
-        "medium": 0,
-        "low": 0
-      }
-    }
-  },
-  "after": {
     "score": 0,
     "code": {
       "issues": 0,
@@ -58,6 +27,55 @@
     },
     "npm": {
       "dependencies": 2,
+      "issues": 0,
+      "severity": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0
+      }
+    }
+  },
+  "after": {
+    "score": 10,
+    "code": {
+      "issues": 0,
+      "severity": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0
+      },
+      "coverage": {
+        ".html": 1,
+        ".js": 1,
+        ".mjs": 3,
+        ".py": 9,
+        ".rs": 4
+      }
+    },
+    "python": {
+      "dependencies": 14,
+      "issues": 0,
+      "severity": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0
+      }
+    },
+    "npm": {
+      "dependencies": 2,
+      "issues": 0,
+      "severity": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0
+      }
+    },
+    "native": {
+      "dependencies": 340,
       "issues": 0,
       "severity": {
         "critical": 0,

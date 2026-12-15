@@ -26,7 +26,7 @@
     "crop": [476, 366, 848, 222],
     "beats": [
       { "range": [0.55, 2.05], "text": "Earlier, with the design note indexed, I selected the support ticket and clicked Index selected sources." },
-      { "range": [104.85, 105.80], "text": "Cognee reads the bundled files and saves them in a searchable graph. Here you can see both are indexed." }
+      { "range": [30.35, 30.75], "text": "Cognee reads the bundled files and saves them in a searchable graph. Here you can see both are indexed." }
     ]
   },
   {
@@ -71,12 +71,12 @@
   {
     "rubric": "Security",
     "title": "Scan, fix,\nand rescan",
-    "detail": "Snyk Code · Application code\nSnyk Open Source · Dependencies\n\n0/10 · Upstream issues remain",
+    "detail": "Snyk Code · Application source\nSnyk Open Source · Dependencies\n\nApp Security Score · 10/10",
     "capture": "snyk-results",
     "beats": [
-      { "range": [0, 1.8], "text": "Snyk found zero issues in the application code and npm tooling. It found 32 in the Python dependencies." },
-      { "range": [0, 1.8], "text": "We removed an unused dependency. The rescan found 17 remaining issues, two of them critical." },
-      { "range": [0, 1.8], "text": "The score stays at zero because more than ten findings are above low severity." }
+      { "range": [0, 1.8], "text": "We moved the graph to native Cognee and PostgreSQL. It still recalls the same Atlas decisions." },
+      { "range": [0, 1.8], "text": "Snyk found zero issues in the application code and all 356 Python, npm, and Rust dependencies scanned." },
+      { "range": [0, 1.8], "text": "That gives the migrated project a ten out of ten on the App Security Score." }
     ]
   },
   {
@@ -96,7 +96,7 @@
     "capture": "03-build-memory",
     "beats": [
       { "range": [1.15, 3.4], "text": "We indexed the build record in Cognee too. In a new chat I ask why the citations changed." },
-      { "range": [8.1, 10.8], "text": "Decision Ledger finds why we made the fix and names the same Entire checkpoint." }
+      { "range": [-3.1, -0.4], "text": "Decision Ledger finds why we made the fix and names the same Entire checkpoint." }
     ]
   }
 ]
