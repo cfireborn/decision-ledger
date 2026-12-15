@@ -1,0 +1,62 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01M9XJEQBPVVKY61PE575ZTNQN",
+  "session_id": "01a27b20-3e9d-7ff0-8a8c-ea6d5bf1c358",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-15T19:21:55.947039Z",
+  "branch": "main",
+  "checkpoints_count": 1,
+  "save_step_count": 1,
+  "files_touched": [
+    "README.md",
+    "data/BUILD-001-entire-checkpoint.md",
+    "decision_ledger/app.py",
+    "decision_ledger/evidence.py",
+    "decision_ledger/static/app.js",
+    "decision_ledger/static/index.html",
+    "decision_ledger/static/style.css",
+    "media/videos/01-baseline-recall.gif",
+    "media/videos/02-verified-evidence.gif",
+    "package-lock.json",
+    "package.json",
+    "scripts/capture.mjs",
+    "tests/test_evidence.py"
+  ],
+  "agent": "Codex",
+  "model": "gpt-5.6-luna",
+  "turn_id": "78c56632ff12",
+  "checkpoint_transcript_start": 41,
+  "transcript_lines_at_start": 41,
+  "compact_transcript_start": 9,
+  "token_usage": {
+    "input_tokens": 7355,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 130748,
+    "output_tokens": 642,
+    "api_call_count": 5
+  },
+  "session_token_usage": {
+    "input_tokens": 21864,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 255501,
+    "output_tokens": 2570,
+    "api_call_count": 12
+  },
+  "redaction": {
+    "replacements": 2,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 2,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 2
+  }
+}
