@@ -80,10 +80,14 @@ textarea { min-height: 77px; width: 100%; padding: 10px 12px; color: var(--ink);
 .evidence-card summary { cursor: pointer; color: var(--pine); }
 .evidence-card summary strong { display: block; font-size: .86rem; padding-left: 15px; }
 .passage { white-space: pre-wrap; margin: 8px 0 0 15px; font-size: .81rem; }
+.event-links { width: min(1240px, 100% - 64px); margin: 0 auto; padding: 16px 0 24px;
+  display: flex; flex-wrap: wrap; gap: 8px 24px; border-top: 1px solid var(--line); font-size: .85rem; }
+.event-links a { color: var(--pine); text-underline-offset: 3px; }
 @media (max-width: 760px) {
   .top-inner { padding-inline: 16px; gap: 10px; }
   .workspace { display: none; }
   main { width: calc(100% - 28px); padding-top: 24px; }
+  .event-links { width: calc(100% - 28px); }
   .layout { grid-template-columns: minmax(0, 1fr); }
   .intro { margin-bottom: 20px; }
   .section-bar, form, .answer { padding-inline: 14px; }

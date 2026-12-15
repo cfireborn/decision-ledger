@@ -9,6 +9,7 @@ const evidence = byId('evidence');
 const controls = ['load', 'fresh', 'ask', 'build-question'].map(byId);
 const initialQuestion = byId('question').value;
 const buildQuestion = 'Why did Decision Ledger change how it cites sources, and which Entire checkpoint records that decision?';
+const apiOrigin = document.querySelector('meta[name="decision-ledger-api"]').content;
 
 function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -23,11 +24,13 @@ async function jsonRequest(path, body) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   } : undefined;
-  const response = await fetch('/api/' + path, options);
-  const payload = await response.json();
+  const response = await fetch(apiOrigin + '/api/' + path, options);
+  const payload = await response.json().catch(() => null);
   if (!response.ok) {
-    throw new Error(payload.detail?.message || 'The server rejected this request.');
+    const validationMessage = payload?.detail?.[0]?.msg;
+    throw new Error(payload?.detail?.message || validationMessage || 'The demo server could not complete the request. Try again.');
   }
+  if (!payload) throw new Error('The demo server sent an unexpected response. Try again.');
   return payload;
 }
 

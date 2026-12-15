@@ -60,6 +60,8 @@ def configure_environment() -> None:
     }
     for key, value in defaults.items():
         os.environ.setdefault(key, value)
+    if os.environ.get("DECISION_LEDGER_PUBLIC_ORIGIN"):
+        os.environ.setdefault("TELEMETRY_DISABLED", "1")
 
 
 configure_environment()

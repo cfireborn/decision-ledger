@@ -14,6 +14,8 @@ Snyk lists no fixed release for 16 of the 17 remaining findings, including both 
 
 ## Project Demo
 
+[Open the live Decision Ledger prototype](https://cfireborn.github.io/agentichackathon/). The hosted demo starts with all three sample sources indexed. GitHub Pages serves the interface, and HTTPS requests reach the demo machine's FastAPI, Cognee, and Ollama runtime.
+
 Atlas is a fictional reporting tool whose users download reports as CSV files. The Atlas team moved exports to a background queue after a slow download hit a timeout. Its sample design note explains the choice. A separate sample support ticket records the timeout and the condition for reconsidering. Both records are bundled as Markdown files. Select them in the source library and choose **Index selected sources** to build Cognee’s local graph. The agent connects the records in a fresh conversation and cites the recalled passage behind each claim.
 
 [Watch the narrated demo (2:08, MP4)](media/videos/project-demo.mp4) · [English captions (SRT)](media/videos/project-demo.srt)
@@ -69,6 +71,8 @@ python -m uvicorn decision_ledger.app:app --host 127.0.0.1 --port 8765
 Open [Decision Ledger on localhost](http://127.0.0.1:8765). Choose **Index selected sources** to load the two preselected Atlas records. The first local extraction can take a couple of minutes. Select **New conversation**, then **Ask memory**. Click `OPS-208` beside the answer to open the passage. Stop and restart Uvicorn with the same settings to demonstrate persistence across processes.
 
 The app serves a single local user. Its default state directory is `.decision_ledger/`. To rehearse with an empty graph, start Uvicorn with `DECISION_LEDGER_HOME="$(mktemp -d)"`. If upgrading from the earlier `cognee[ollama]` setup, create a fresh virtual environment so the removed dependency is absent.
+
+For a Pages deployment, copy `index.html` from `decision_ledger/static/` to the demo subpage and place `app.js` and `style.css` in its `static/` directory. Set the `decision-ledger-api` meta tag to the HTTPS API origin. Start a dedicated sample workspace with `DECISION_LEDGER_PUBLIC_ORIGIN` set to the Pages origin, such as `https://cfireborn.github.io`, and route the `/api/` endpoints to that runtime.
 
 Run the evidence regression tests with the virtual environment activated.
 
