@@ -1,0 +1,70 @@
+{
+  "date": "2026-12-15",
+  "snykVersion": "1.1309.1",
+  "scorecardRevision": "6e1f27605fe278eed347b10dab6f39b3501f1486",
+  "beforeRevision": "d75464c668a2f38b6cf7ed67f09900758cd24217",
+  "before": {
+    "score": 0,
+    "code": {
+      "issues": 0,
+      "severity": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0
+      }
+    },
+    "python": {
+      "dependencies": 170,
+      "issues": 32,
+      "severity": {
+        "critical": 2,
+        "high": 18,
+        "medium": 11,
+        "low": 1
+      }
+    },
+    "npm": {
+      "dependencies": 2,
+      "issues": 0,
+      "severity": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0
+      }
+    }
+  },
+  "after": {
+    "score": 0,
+    "code": {
+      "issues": 0,
+      "severity": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0
+      }
+    },
+    "python": {
+      "dependencies": 168,
+      "issues": 17,
+      "severity": {
+        "critical": 2,
+        "high": 5,
+        "medium": 9,
+        "low": 1
+      }
+    },
+    "npm": {
+      "dependencies": 2,
+      "issues": 0,
+      "severity": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0
+      }
+    }
+  }
+}

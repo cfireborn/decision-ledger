@@ -49,31 +49,36 @@ With only the design note, Decision Ledger says it doesn’t
 know when the team would revisit the decision.
 
 11
-00:01:12,208 --> 00:01:20,000
-Snyk’s public npm report displays zero known issues. Its
-dependency coverage is unverified.
+00:01:12,208 --> 00:01:20,667
+Snyk found zero issues in the application code and npm
+tooling. It found 32 in the Python dependencies.
 
 12
-00:01:20,000 --> 00:01:27,083
-Bandit checked the app’s Python source and reported no
-findings across 279 lines.
+00:01:20,667 --> 00:01:28,250
+We removed an unused dependency. The rescan found 17
+remaining issues, two of them critical.
 
 13
-00:01:27,083 --> 00:01:34,750
+00:01:28,250 --> 00:01:33,875
+The score stays at zero because more than ten findings are
+above low severity.
+
+14
+00:01:33,875 --> 00:01:41,542
 Entire saved the build session. This checkpoint shows a
 real mistake: the first answer cited the wrong ticket.
 
-14
-00:01:34,750 --> 00:01:41,208
+15
+00:01:41,542 --> 00:01:48,000
 We used that example to check the quote against the exact
 ticket before showing it to the user.
 
-15
-00:01:41,208 --> 00:01:47,792
+16
+00:01:48,000 --> 00:01:54,583
 We indexed the build record in Cognee too. In a new chat I
 ask why the citations changed.
 
-16
-00:01:47,792 --> 00:01:53,625
+17
+00:01:54,583 --> 00:02:00,417
 Decision Ledger finds why we made the fix and names the
 same Entire checkpoint.

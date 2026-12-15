@@ -61,20 +61,13 @@
   },
   {
     "rubric": "Security",
-    "title": "Snyk results",
-    "detail": "Public npm report\npackage.json\n\nCoverage unverified",
+    "title": "Scan, fix,\nand rescan",
+    "detail": "Snyk Code · Application code\nSnyk Open Source · Dependencies\n\n0/10 · Upstream issues remain",
     "capture": "snyk-results",
     "beats": [
-      { "range": [0, 1.8], "text": "Snyk’s public npm report displays zero known issues. Its dependency coverage is unverified." }
-    ]
-  },
-  {
-    "rubric": "Security",
-    "title": "Scan the\nPython app",
-    "detail": "Bandit · Local source scan\n\nSample IDs are allowlisted",
-    "capture": "bandit-results",
-    "beats": [
-      { "range": [0, 1.8], "text": "Bandit checked the app’s Python source and reported no findings across 279 lines." }
+      { "range": [0, 1.8], "text": "Snyk found zero issues in the application code and npm tooling. It found 32 in the Python dependencies." },
+      { "range": [0, 1.8], "text": "We removed an unused dependency. The rescan found 17 remaining issues, two of them critical." },
+      { "range": [0, 1.8], "text": "The score stays at zero because more than ten findings are above low severity." }
     ]
   },
   {

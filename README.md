@@ -2,11 +2,21 @@
 
 Decision Ledger helps engineers recover why a team made a technical decision and what would justify reopening it. This is a **Codebase Brain** submission for Agentic AI Hackathon 2.0.
 
-Atlas is a fictional reporting tool whose users download reports as CSV files. The Atlas team moved exports to a background queue after a slow download hit a timeout. Its sample design note explains the choice. A separate sample support ticket records the timeout and the condition for reconsidering. Both records are bundled as Markdown files. Select them in the source library and choose **Index selected sources** to build Cognee’s local graph. The agent connects the records in a fresh conversation and cites the recalled passage behind each claim.
+## Snyk Security Results
+
+![Authenticated Snyk scan and rescan. Zero source and npm findings. Python findings fell from 32 to 17. The App Security Score stayed at 0 out of 10.](media/snyk-scan.png)
+
+Removing Cognee’s optional Transformers dependency reduced the Python findings from **32 to 17**. Snyk Code found zero issues in the application source, and Snyk Open Source found zero across both npm development dependencies. The Python rescan covered 168 dependencies and found two critical, five high, nine medium, and one low finding.
+
+The scorecard returns **0/10** for both scans because it assigns zero when more than ten findings exceed low severity. The calculation uses the pinned App Security Score functions on the authenticated CLI results. [Scoring implementation](https://github.com/javiergarza-snyk/app-security-score/blob/6e1f27605fe278eed347b10dab6f39b3501f1486/docker/lib.mjs)
+
+Snyk lists no fixed release for 16 of the 17 remaining findings, including both critical `orjson` findings. The sole listed fix requires a Gunicorn release outside Cognee’s supported version range. [Cognee requirements](https://github.com/topoteretes/cognee/blob/v1.6.13/pyproject.toml) · [Snyk Gunicorn advisory](https://security.snyk.io/vuln/SNYK-PYTHON-GUNICORN-22743256)
 
 ## Project Demo
 
-[Watch the narrated demo (1:54, MP4)](media/videos/project-demo.mp4) · [English captions (SRT)](media/videos/project-demo.srt)
+Atlas is a fictional reporting tool whose users download reports as CSV files. The Atlas team moved exports to a background queue after a slow download hit a timeout. Its sample design note explains the choice. A separate sample support ticket records the timeout and the condition for reconsidering. Both records are bundled as Markdown files. Select them in the source library and choose **Index selected sources** to build Cognee’s local graph. The agent connects the records in a fresh conversation and cites the recalled passage behind each claim.
+
+[Watch the narrated demo (2:00, MP4)](media/videos/project-demo.mp4) · [English captions (SRT)](media/videos/project-demo.srt)
 
 [![The populated project shows the Atlas export decision and both source citations](media/videos/project-demo.gif)](media/videos/project-demo.mp4)
 
@@ -18,8 +28,8 @@ Atlas is a fictional reporting tool whose users download reports as CSV files. T
 | 0:16 | Cognee integration | The support ticket is indexed alongside the design note. Both return in a fresh chat after restart. |
 | 0:43 | Real-world impact | An on-call engineer gets the decision and both records from one question. |
 | 0:59 | Technical execution | A citation opens the original ticket. A separate one-source run flags the unknown condition. |
-| 1:12 | Security | The public Snyk npm report and a separate Bandit scan of the app’s Python code. |
-| 1:27 | Use of Entire | A published checkpoint shows why citations changed. The app retrieves the same decision from memory. |
+| 1:12 | Security | The authenticated Snyk baseline and rescan show the dependency fix and remaining findings. |
+| 1:34 | Use of Entire | A published checkpoint shows why citations changed. The app retrieves the same decision from memory. |
 
 ### Live judging sequence
 
@@ -29,7 +39,7 @@ Atlas is a fictional reporting tool whose users download reports as CSV files. T
 
 An engineer investigating the decision would normally have to find and cross-check two separate records. In the recorded restart run, one question brought both records together in **14.7 seconds**, measured from the click to the visible citations on the demo machine.
 
-The demo uses bundled sample data. The ingest API rejected an unlisted source ID with HTTP 422, and tests checked exact quote and source matching. The [public Snyk report](https://snyk.io/test/github/cfireborn/decision-ledger/main?targetFile=package.json) displays zero known issues for `package.json` and leaves dependency coverage unspecified. A separate [Bandit](https://bandit.readthedocs.io/en/latest/start.html) 1.9.4 scan of the 279 lines of Python in `decision_ledger/` returned zero findings. Snyk Code and Python dependency scans are pending authenticated access.
+The demo uses bundled sample data. The ingest API rejected an unlisted source ID with HTTP 422, and tests checked exact quote and source matching.
 
 ## Technologies Used
 
@@ -58,7 +68,7 @@ python -m uvicorn decision_ledger.app:app --host 127.0.0.1 --port 8765
 
 Open [Decision Ledger on localhost](http://127.0.0.1:8765). Choose **Index selected sources** to load the two preselected Atlas records. The first local extraction can take a couple of minutes. Select **New conversation**, then **Ask memory**. Click `OPS-208` beside the answer to open the passage. Stop and restart Uvicorn with the same settings to demonstrate persistence across processes.
 
-The app serves a single local user. Its default state directory is `.decision_ledger/`. To rehearse with an empty graph, start Uvicorn with `DECISION_LEDGER_HOME="$(mktemp -d)"`. Your existing data stays in its original directory.
+The app serves a single local user. Its default state directory is `.decision_ledger/`. To rehearse with an empty graph, start Uvicorn with `DECISION_LEDGER_HOME="$(mktemp -d)"`. If upgrading from the earlier `cognee[ollama]` setup, create a fresh virtual environment so the removed dependency is absent.
 
 Run the evidence regression tests with the virtual environment activated.
 
@@ -115,7 +125,9 @@ npm run capture
 npm run capture -- 03-build-memory
 ```
 
-To reproduce the judge-focused edit, start with only `DEC-014` indexed and run `npm run capture -- design-only`. Run `npm run capture -- add-support` to record indexing the support ticket and asking with both sources. Restart the app in the same workspace, then run `npm run capture -- after-restart` to record and time recall and check the ingest allowlist. Set `DEMO_URL` if the workspace runs on a different port. Capture `03-build-memory` with `BUILD-001` indexed, then run `node scripts/capture-checkpoint.mjs` with Entire on your PATH to capture the published checkpoint excerpt. With `bandit` on your PATH, run `node scripts/capture-security.mjs` to capture the public Snyk report and the local Python scan. Update the shot-list ranges to match the new recordings, since indexing and recall times vary.
+To reproduce the judge-focused edit, start with only `DEC-014` indexed and run `npm run capture -- design-only`. Run `npm run capture -- add-support` to record indexing the support ticket and asking with both sources. Restart the app in the same workspace, then run `npm run capture -- after-restart` to record and time recall and check the ingest allowlist. Set `DEMO_URL` if the workspace runs on a different port. Capture `03-build-memory` with `BUILD-001` indexed, then run `node scripts/capture-checkpoint.mjs` with Entire on your PATH to capture the published checkpoint excerpt. Update the shot-list ranges to match the new recordings, since indexing and recall times vary.
+
+Run `node scripts/capture-security.mjs` to render the Security clip from the checked-in [authenticated Snyk scan summary](docs/demo/security-results.json).
 
 The [narration and shot list](docs/demo/narration.json) drive the edit. Generate the MP4 and SRT with Python 3.12 and an FFmpeg build with `drawtext` and H.264 support.
 
