@@ -1,105 +1,54 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="A local decision memory prototype for engineers." />
-    <title>Decision Ledger</title>
-    <link rel="stylesheet" href="/static/style.css" />
-  </head>
-  <body>
-    <main class="shell">
-      <header class="masthead">
-        <div>
-          <p class="eyebrow">CODEBASE BRAIN · PHASE 1</p>
-          <h1>Decision Ledger</h1>
-          <p class="lede">A small, local memory for the decisions your codebase should not forget.</p>
-        </div>
-        <div id="status-pill" class="status-pill" data-state="empty">No memory loaded</div>
-      </header>
-
-      <section class="workspace" aria-label="Decision Ledger workspace">
-        <aside class="panel source-panel">
-          <div class="panel-heading">
-            <div>
-              <p class="eyebrow">SOURCE SET</p>
-              <h2>Load the samples</h2>
-            </div>
-            <span class="step">01</span>
-          </div>
-          <p class="panel-copy">Start with the two synthetic source artifacts for the Atlas export decision.</p>
-          <div class="source-list">
-            <label class="source-option">
-              <input type="checkbox" name="source" value="DEC-014" checked />
-              <span>
-                <strong>DEC-014</strong>
-                <small>Approved export design</small>
-              </span>
-            </label>
-            <label class="source-option">
-              <input type="checkbox" name="source" value="OPS-208" checked />
-              <span>
-                <strong>OPS-208</strong>
-                <small>Export timeout support issue</small>
-              </span>
-            </label>
-          </div>
-          <button id="load-button" class="button button-primary" type="button">Load selected samples</button>
-          <p id="load-status" class="inline-status" role="status"></p>
-        </aside>
-
-        <section class="panel question-panel">
-          <div class="panel-heading">
-            <div>
-              <p class="eyebrow">ASK THE LEDGER</p>
-              <h2>Make a decision legible</h2>
-            </div>
-            <span class="step">02</span>
-          </div>
-          <form id="ask-form">
-            <label for="question">Question</label>
-            <textarea id="question" name="question" rows="4" spellcheck="true">Why are Atlas report exports queued, and what would make us reconsider?</textarea>
-            <div class="form-actions">
-              <button id="ask-button" class="button button-primary" type="submit">Ask the ledger</button>
-              <button id="fresh-button" class="button button-secondary" type="button">Start fresh</button>
-            </div>
-            <p id="ask-status" class="inline-status" role="status"></p>
-          </form>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Find the engineering decision and the records that support it.">
+  <title>Decision Ledger</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script type="module" src="/static/app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Decision Ledger</div>
+      <div class="workspace">Atlas Engineering</div>
+      <div id="memory" class="memory" role="status">Connecting…</div>
+    </div>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="title">
+      <h1 id="title">Why did we build it this way?</h1>
+      <p>Trace an engineering decision back to the records that support it.</p>
+    </section>
+    <div class="layout">
+      <section class="conversation" aria-labelledby="conversation-heading">
+        <header class="section-bar">
+          <h2 id="conversation-heading">Conversation</h2>
+          <button id="fresh" class="quiet" type="button">New conversation</button>
+        </header>
+        <form id="question-form">
+          <label for="question">Ask a decision question</label>
+          <textarea id="question" maxlength="2000" required>Why are Atlas report exports queued, and what would make us reconsider?</textarea>
+          <div class="form-row"><p id="ask-status" class="status" role="status"></p><button id="ask" type="submit">Ask memory <span aria-hidden="true">↗</span></button></div>
+        </form>
+        <section id="answer" class="answer" aria-label="Answer" aria-live="polite">
+          <p class="empty">The answer will appear here with quotes from the recalled sources.</p>
         </section>
       </section>
-
-      <section class="results-layout" aria-label="Ledger response">
-        <div class="panel conversation-panel">
-          <div class="panel-heading result-heading">
-            <div>
-              <p class="eyebrow">CONVERSATION</p>
-              <h2>Baseline response</h2>
-            </div>
-            <span class="live-dot" aria-hidden="true"></span>
-          </div>
-          <div id="conversation" class="conversation" aria-live="polite">
-            <div class="empty-state">
-              <span class="empty-mark">↳</span>
-              <p>Load the samples, then ask the preset question to see the first Cognee response.</p>
-            </div>
-          </div>
-        </div>
-
-        <aside class="panel evidence-panel">
-          <div class="panel-heading result-heading">
-            <div>
-              <p class="eyebrow">EVIDENCE</p>
-              <h2>Source descriptors</h2>
-            </div>
-          </div>
-          <div id="evidence" class="evidence-list">
-            <p class="muted">Evidence descriptors returned by Cognee will appear here.</p>
-          </div>
-        </aside>
-      </section>
-
-      <footer class="footer-note">Local prototype · answers come from the configured Cognee graph</footer>
-    </main>
-    <script src="/static/app.js" defer></script>
-  </body>
+      <aside class="side" aria-label="Decision memory">
+        <section class="panel" aria-labelledby="sources-heading">
+          <header class="section-bar"><h2 id="sources-heading">Source library</h2><span id="source-count" class="count">0 indexed</span></header>
+          <div id="library"></div>
+          <p id="ingest-status" class="status" role="status"></p>
+          <button id="load" class="secondary" type="button">Index selected sources</button>
+        </section>
+        <section class="panel" aria-labelledby="evidence-heading">
+          <header class="section-bar"><h2 id="evidence-heading">Evidence</h2></header>
+          <div id="evidence"><p class="empty">Open a citation to see what came back from Cognee.</p></div>
+        </section>
+      </aside>
+    </div>
+  </main>
+</body>
 </html>

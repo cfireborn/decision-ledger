@@ -1,205 +1,141 @@
-const state = {
-  busy: false,
-};
+const byId = (id) => document.getElementById(id);
+const memory = byId('memory');
+const library = byId('library');
+const sourceCount = byId('source-count');
+const askStatus = byId('ask-status');
+const ingestStatus = byId('ingest-status');
+const answer = byId('answer');
+const evidence = byId('evidence');
+const controls = ['load', 'fresh', 'ask'].map(byId);
+const initialQuestion = byId('question').value;
 
-const elements = {
-  statusPill: document.querySelector("#status-pill"),
-  loadButton: document.querySelector("#load-button"),
-  loadStatus: document.querySelector("#load-status"),
-  askForm: document.querySelector("#ask-form"),
-  askButton: document.querySelector("#ask-button"),
-  askStatus: document.querySelector("#ask-status"),
-  freshButton: document.querySelector("#fresh-button"),
-  question: document.querySelector("#question"),
-  conversation: document.querySelector("#conversation"),
-  evidence: document.querySelector("#evidence"),
-  liveDot: document.querySelector(".live-dot"),
-};
-
-function setStatus(text, stateName = "empty") {
-  elements.statusPill.textContent = text;
-  elements.statusPill.dataset.state = stateName;
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  if (className) node.className = className;
+  return node;
 }
 
-function setInlineStatus(element, text, tone = "") {
-  element.textContent = text;
-  element.dataset.tone = tone;
-}
-
-function setBusy(isBusy) {
-  state.busy = isBusy;
-  elements.loadButton.disabled = isBusy;
-  elements.askButton.disabled = isBusy;
-}
-
-async function requestJson(url, options = {}) {
-  const response = await fetch(url, {
-    headers: { "Content-Type": "application/json", ...(options.headers || {}) },
-    ...options,
-  });
-  const payload = await response.json().catch(() => ({}));
+async function jsonRequest(path, body) {
+  const options = body ? {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  } : undefined;
+  const response = await fetch('/api/' + path, options);
+  const payload = await response.json();
   if (!response.ok) {
-    const error = payload.detail || payload;
-    const failure = new Error(error.message || "The local server rejected the request.");
-    failure.code = error.code;
-    failure.retryable = error.retryable;
-    throw failure;
+    throw new Error(payload.detail?.message || 'The server rejected this request.');
   }
   return payload;
 }
 
-function selectedSourceIds() {
-  return Array.from(document.querySelectorAll('input[name="source"]:checked')).map((input) => input.value);
+function busy(active) {
+  controls.forEach((control) => { control.disabled = active; });
+  library.querySelectorAll('input').forEach((input) => { input.disabled = active; });
 }
 
-function clearEmptyState() {
-  const emptyState = elements.conversation.querySelector(".empty-state");
-  if (emptyState) emptyState.remove();
-}
-
-function addTurn(question, answer, note = "") {
-  clearEmptyState();
-  const turn = document.createElement("article");
-  turn.className = "turn";
-
-  const questionBlock = document.createElement("p");
-  questionBlock.className = "turn-question";
-  const label = document.createElement("span");
-  label.textContent = "ENGINEER QUESTION";
-  questionBlock.append(label, document.createTextNode(question));
-
-  const answerBlock = document.createElement("p");
-  answerBlock.className = "turn-answer";
-  answerBlock.textContent = answer || "No answer was returned.";
-  turn.append(questionBlock, answerBlock);
-
-  if (note) {
-    const noteBlock = document.createElement("p");
-    noteBlock.className = "answer-note";
-    noteBlock.textContent = note;
-    turn.append(noteBlock);
+async function refreshLibrary() {
+  const {sources, source_ids: indexed} = await jsonRequest('status');
+  memory.textContent = indexed.length ? 'Cognee memory ready' : 'Cognee memory empty';
+  memory.dataset.ready = String(Boolean(indexed.length));
+  sourceCount.textContent = indexed.length + ' indexed';
+  library.replaceChildren();
+  for (const source of sources) {
+    const row = element('label', '', 'source');
+    const checkbox = element('input');
+    checkbox.type = 'checkbox';
+    checkbox.value = source.id;
+    checkbox.checked = !indexed.includes(source.id);
+    const label = element('span');
+    label.append(element('strong', source.title), element('small', source.id));
+    const state = element('small', indexed.includes(source.id) ? 'Indexed' : 'Available', 'source-state');
+    row.append(checkbox, label, state);
+    library.append(row);
   }
-  elements.conversation.prepend(turn);
 }
 
-function renderEvidence(descriptors) {
-  elements.evidence.replaceChildren();
-  if (!descriptors || descriptors.length === 0) {
-    const empty = document.createElement("p");
-    empty.className = "muted";
-    empty.textContent = "Cognee returned no structured evidence descriptors for this response.";
-    elements.evidence.append(empty);
+function renderAnswer(payload, question) {
+  answer.replaceChildren();
+  evidence.replaceChildren();
+  if (!payload.claims.length) {
+    answer.append(element('p', payload.message, 'empty'));
+    evidence.append(element('p', 'No supporting sources were returned.', 'empty'));
     return;
   }
-
-  descriptors.forEach((descriptor) => {
-    const card = document.createElement("article");
-    card.className = "evidence-card";
-    const title = document.createElement("div");
-    title.className = "evidence-title";
-    const sourceId = document.createElement("span");
-    sourceId.textContent = descriptor.source_id || descriptor.document_name || descriptor.artifact_id || "Cognee reference";
-    const kind = document.createElement("span");
-    kind.className = "evidence-kind";
-    kind.textContent = descriptor.kind || "descriptor";
-    title.append(sourceId, kind);
-
-    const details = document.createElement("dl");
-    details.className = "descriptor";
-    Object.entries(descriptor).forEach(([key, value]) => {
-      if (key === "source_id" || value === null || value === undefined) return;
-      const term = document.createElement("dt");
-      term.textContent = key.replaceAll("_", " ");
-      const definition = document.createElement("dd");
-      definition.textContent = String(value);
-      details.append(term, definition);
+  for (const claim of payload.claims) {
+    const block = element('article', '', 'claim');
+    const heading = element('h3', claim.section);
+    const cite = element('button', claim.source_id, 'citation');
+    cite.type = 'button';
+    cite.setAttribute('aria-controls', 'source-' + claim.source_id);
+    cite.addEventListener('click', () => {
+      const card = byId('source-' + claim.source_id);
+      card.open = true;
+      card.querySelector('summary').focus();
+      card.scrollIntoView({block: 'nearest'});
     });
-    card.append(title, details);
-    elements.evidence.append(card);
-  });
-}
-
-async function refreshStatus() {
-  const payload = await requestJson("/api/status");
-  const statusText = payload.state === "ready" ? "Memory ready" : payload.state === "building" ? "Building memory" : "No memory loaded";
-  setStatus(statusText, payload.state);
-  elements.liveDot.dataset.active = payload.state === "ready" ? "true" : "false";
-  return payload;
-}
-
-elements.loadButton.addEventListener("click", async () => {
-  const sourceIds = selectedSourceIds();
-  if (sourceIds.length === 0) {
-    setInlineStatus(elements.loadStatus, "Select at least one sample source.", "error");
-    return;
+    block.append(heading, element('blockquote', claim.quote), cite);
+    answer.append(block);
   }
-  setBusy(true);
-  setStatus("Building memory", "building");
-  setInlineStatus(elements.loadStatus, "Sending selected sources to Cognee…");
-  try {
-    const payload = await requestJson("/api/ingest", {
-      method: "POST",
-      body: JSON.stringify({ source_ids: sourceIds }),
-    });
-    setStatus("Memory ready", "ready");
-    setInlineStatus(elements.loadStatus, `${payload.source_ids.join(" + ")} loaded.`, "success");
-  } catch (error) {
-    setStatus("Retry needed", "error");
-    setInlineStatus(elements.loadStatus, error.message, "error");
-  } finally {
-    setBusy(false);
+  if (/reconsider|reopen|revisit/i.test(question) && !payload.reconsideration_known) {
+    answer.append(element('p', 'Reconsideration condition unknown in the recalled sources.', 'unknown'));
   }
-});
-
-elements.askForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const question = elements.question.value.trim();
-  if (!question) {
-    setInlineStatus(elements.askStatus, "Enter a question before asking.", "error");
-    return;
-  }
-  setBusy(true);
-  setInlineStatus(elements.askStatus, "Searching the graph and generating a grounded response…");
-  try {
-    const payload = await requestJson("/api/ask", {
-      method: "POST",
-      body: JSON.stringify({ question }),
-    });
-    if (payload.state === "no_memory" || payload.state === "no_evidence") {
-      addTurn(question, payload.message, "No model answer was shown because the graph did not provide supporting evidence.");
-      renderEvidence(payload.evidence);
-      setInlineStatus(elements.askStatus, "The graph returned no supported answer.", "error");
-    } else {
-      addTurn(question, payload.answer);
-      renderEvidence(payload.evidence);
-      setInlineStatus(elements.askStatus, "Response returned by Cognee.", "success");
+  for (const source of payload.sources) {
+    const card = element('details', '', 'evidence-card');
+    card.id = 'source-' + source.id;
+    const summary = element('summary');
+    summary.append(element('small', source.id), element('strong', source.title));
+    card.append(summary);
+    for (const passage of source.passages) {
+      card.append(element('p', passage, 'passage'));
     }
+    evidence.append(card);
+  }
+}
+
+byId('load').addEventListener('click', async () => {
+  const ids = Array.from(library.querySelectorAll('input:checked'), (input) => input.value);
+  if (!ids.length) {
+    ingestStatus.textContent = 'Select a source to index.';
+    return;
+  }
+  busy(true);
+  ingestStatus.textContent = 'Building the Cognee graph…';
+  try {
+    await jsonRequest('ingest', {source_ids: ids});
+    await refreshLibrary();
+    ingestStatus.textContent = 'Sources indexed.';
   } catch (error) {
-    setInlineStatus(elements.askStatus, error.message, "error");
+    ingestStatus.textContent = error.message;
   } finally {
-    setBusy(false);
+    busy(false);
   }
 });
 
-elements.freshButton.addEventListener("click", () => {
-  elements.conversation.replaceChildren();
-  elements.evidence.replaceChildren();
-  const empty = document.createElement("div");
-  empty.className = "empty-state";
-  const mark = document.createElement("span");
-  mark.className = "empty-mark";
-  mark.textContent = "↳";
-  const message = document.createElement("p");
-  message.textContent = "Fresh conversation. Ask a question to begin a new visible turn.";
-  empty.append(mark, message);
-  elements.conversation.append(empty);
-  const evidenceMessage = document.createElement("p");
-  evidenceMessage.className = "muted";
-  evidenceMessage.textContent = "Evidence descriptors returned by Cognee will appear here.";
-  elements.evidence.append(evidenceMessage);
-  setInlineStatus(elements.askStatus, "Fresh conversation started.", "success");
+byId('question-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const question = byId('question').value.trim();
+  if (!question) return;
+  busy(true);
+  askStatus.textContent = 'Recalling decision evidence…';
+  try {
+    const result = await jsonRequest('ask', {question});
+    renderAnswer(result, question);
+    askStatus.textContent = result.claims.length ? 'Evidence checked against Cognee.' : '';
+  } catch (error) {
+    askStatus.textContent = error.message;
+  } finally {
+    busy(false);
+  }
 });
 
-refreshStatus().catch(() => {
-  setStatus("Server unavailable", "error");
+byId('fresh').addEventListener('click', () => {
+  answer.replaceChildren(element('p', 'Start with a question. Previously indexed memory is ready to recall.', 'empty'));
+  evidence.replaceChildren(element('p', 'Citations for this conversation will appear here.', 'empty'));
+  askStatus.textContent = 'Fresh conversation started.';
+  byId('question').value = initialQuestion;
+  byId('question').focus();
 });
+
+refreshLibrary().catch((error) => { memory.textContent = error.message; });

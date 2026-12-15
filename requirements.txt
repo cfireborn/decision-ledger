@@ -1,3 +1,4 @@
 cognee[ollama]==1.6.13
 fastapi==0.168.1
+httpx==0.29.0
 uvicorn==0.57.0
