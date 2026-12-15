@@ -1,0 +1,37 @@
+# Python environments and caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local configuration, persistent Cognee state, and logs
+.env
+.env.*
+.decision_ledger/
+decision_ledger_state/
+state/
+logs/
+*.log
+*.db
+*.db-*
+*.lance/
+*.kuzu/
+*.ladybug/
+*.wal
+
+# Capture scratch space and temporary videos
+capture/
+.capture/
+tmp/videos/
+*.mp4
+*.mov
+*.webm
+*.mkv
+
+# Local operating-system files
+.DS_Store
