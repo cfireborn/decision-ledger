@@ -1,6 +1,6 @@
 # Decision Ledger
 
-Decision Ledger helps engineers recover why a team made a technical decision and what would justify reopening it. This is a **Codebase Brain** submission for Agentic AI Hackathon 2.0.
+Decision Ledger helps engineers recover why a team made a technical decision and what would justify reopening it. This is a **Track 1 · Codebase Brain** submission for Agentic AI Hackathon 2.0, based on the Decision Ledger brief.
 
 ## Snyk Security Results
 
@@ -16,20 +16,20 @@ Snyk lists no fixed release for 16 of the 17 remaining findings, including both 
 
 Atlas is a fictional reporting tool whose users download reports as CSV files. The Atlas team moved exports to a background queue after a slow download hit a timeout. Its sample design note explains the choice. A separate sample support ticket records the timeout and the condition for reconsidering. Both records are bundled as Markdown files. Select them in the source library and choose **Index selected sources** to build Cognee’s local graph. The agent connects the records in a fresh conversation and cites the recalled passage behind each claim.
 
-[Watch the narrated demo (2:00, MP4)](media/videos/project-demo.mp4) · [English captions (SRT)](media/videos/project-demo.srt)
+[Watch the narrated demo (2:08, MP4)](media/videos/project-demo.mp4) · [English captions (SRT)](media/videos/project-demo.srt)
 
 [![The populated project shows the Atlas export decision and both source citations](media/videos/project-demo.gif)](media/videos/project-demo.mp4)
 
-*The walkthrough begins with a successful answer and both Atlas records indexed. A setup replay shows the support ticket being added to Cognee. After a restart, a new chat retrieves both records and opens the original ticket. A one-source run shows how the app handles a missing fact, and the walkthrough closes on the real Entire checkpoint and the app’s recall of its own build decision. The video includes open captions and a locally generated [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) voiceover.*
+*The walkthrough opens with the Track 1 Decision Ledger brief and a successful answer from both indexed Atlas records. A setup replay shows the support ticket being added to Cognee. After a restart, a new chat retrieves both records and opens the original ticket. A one-source run shows how the app handles a missing fact, and the walkthrough closes on the real Entire checkpoint and the app’s recall of its own build decision. The video includes open captions and a locally generated [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) voiceover.*
 
 | Time | On-screen rubric section | What the video shows |
 | --- | --- | --- |
-| 0:00 | Demo and storytelling | The answer is already on screen. Atlas is a fictional reporting tool with a slow export. |
-| 0:16 | Cognee integration | The support ticket is indexed alongside the design note. Both return in a fresh chat after restart. |
-| 0:43 | Real-world impact | An on-call engineer gets the decision and both records from one question. |
-| 0:59 | Technical execution | A citation opens the original ticket. A separate one-source run flags the unknown condition. |
-| 1:12 | Security | The authenticated Snyk baseline and rescan show the dependency fix and remaining findings. |
-| 1:34 | Use of Entire | A published checkpoint shows why citations changed. The app retrieves the same decision from memory. |
+| 0:00 | Demo and storytelling | The Codebase Brain brief appears beside the working Atlas answer. |
+| 0:23 | Cognee integration | The support ticket is indexed alongside the design note. Both return in a fresh chat after restart. |
+| 0:51 | Real-world impact | An on-call engineer gets the decision and both records from one question. |
+| 1:06 | Technical execution | A citation opens the original ticket. A separate one-source run flags the unknown condition. |
+| 1:20 | Security | The authenticated Snyk baseline and rescan show the dependency fix and remaining findings. |
+| 1:42 | Use of Entire | A published checkpoint shows why citations changed. The app retrieves the same decision from memory. |
 
 ### Live judging sequence
 

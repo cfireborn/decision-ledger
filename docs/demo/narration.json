@@ -1,6 +1,15 @@
 [
   {
     "rubric": "Demo and storytelling",
+    "title": "Track 1\nCodebase\nBrain",
+    "detail": "Problem statement · Decision Ledger\n\n“Automatically extracts\narchitecture decisions from Entire\nsessions and PRs into a Cognee\ngraph, then warns when a new\nchange contradicts an earlier\ndecision.”",
+    "capture": "after-restart",
+    "beats": [
+      { "range": [-3.5, -2.65], "text": "This is Decision Ledger for Track One. The prototype indexes project records and recalls cited decisions." }
+    ]
+  },
+  {
+    "rubric": "Demo and storytelling",
     "title": "Why Atlas\nchanged\nits exports",
     "detail": "Atlas · Fictional reporting tool\n\n37 seconds to export\n10 seconds before timeout",
     "capture": "after-restart",

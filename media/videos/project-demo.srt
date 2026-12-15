@@ -1,84 +1,89 @@
 1
-00:00:00,000 --> 00:00:08,667
+00:00:00,000 --> 00:00:07,958
+This is Decision Ledger for Track One. The prototype
+indexes project records and recalls cited decisions.
+
+2
+00:00:07,958 --> 00:00:16,625
 Atlas is a fictional reporting tool. One of its report
 downloads took 37 seconds against a 10-second limit.
 
-2
-00:00:08,667 --> 00:00:15,500
+3
+00:00:16,625 --> 00:00:23,458
 The team moved exports to the background. Decision Ledger
 shows why and when they would reconsider.
 
-3
-00:00:15,500 --> 00:00:22,917
+4
+00:00:23,458 --> 00:00:30,875
 Earlier, with the design note indexed, I selected the
 support ticket and clicked Index selected sources.
 
-4
-00:00:22,917 --> 00:00:30,167
+5
+00:00:30,875 --> 00:00:38,125
 Cognee reads the bundled files and saves them in a
 searchable graph. Here you can see both are indexed.
 
-5
-00:00:30,167 --> 00:00:36,667
+6
+00:00:38,125 --> 00:00:44,625
 I restarted the app and opened a new chat. I send the same
 question with no chat history.
 
-6
-00:00:36,667 --> 00:00:43,208
+7
+00:00:44,625 --> 00:00:51,167
 Cognee searches the saved graph as I ask. The answer
 returns with both original records.
 
-7
-00:00:43,208 --> 00:00:50,125
+8
+00:00:51,167 --> 00:00:58,083
 An engineer on call can ask once and see why the team
 chose a queue, with both records in the answer.
 
-8
-00:00:50,125 --> 00:00:58,500
+9
+00:00:58,083 --> 00:01:06,458
 They’d reconsider if at least 95 in 100 of those exports
 took under three seconds for seven days in a row.
 
-9
-00:00:58,500 --> 00:01:05,625
+10
+00:01:06,458 --> 00:01:13,583
 I can open the citation and check the wording. The app
 verifies each quote against its retrieved source.
 
-10
-00:01:05,625 --> 00:01:12,208
+11
+00:01:13,583 --> 00:01:20,167
 With only the design note, Decision Ledger says it doesn’t
 know when the team would revisit the decision.
 
-11
-00:01:12,208 --> 00:01:20,667
+12
+00:01:20,167 --> 00:01:28,625
 Snyk found zero issues in the application code and npm
 tooling. It found 32 in the Python dependencies.
 
-12
-00:01:20,667 --> 00:01:28,250
+13
+00:01:28,625 --> 00:01:36,208
 We removed an unused dependency. The rescan found 17
 remaining issues, two of them critical.
 
-13
-00:01:28,250 --> 00:01:33,875
+14
+00:01:36,208 --> 00:01:41,833
 The score stays at zero because more than ten findings are
 above low severity.
 
-14
-00:01:33,875 --> 00:01:41,542
+15
+00:01:41,833 --> 00:01:49,500
 Entire saved the build session. This checkpoint shows a
 real mistake: the first answer cited the wrong ticket.
 
-15
-00:01:41,542 --> 00:01:48,000
+16
+00:01:49,500 --> 00:01:55,958
 We used that example to check the quote against the exact
 ticket before showing it to the user.
 
-16
-00:01:48,000 --> 00:01:54,583
+17
+00:01:55,958 --> 00:02:02,542
 We indexed the build record in Cognee too. In a new chat I
 ask why the citations changed.
 
-17
-00:01:54,583 --> 00:02:00,417
+18
+00:02:02,542 --> 00:02:08,375
 Decision Ledger finds why we made the fix and names the
 same Entire checkpoint.
